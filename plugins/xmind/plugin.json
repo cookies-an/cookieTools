@@ -1,0 +1,22 @@
+{
+  "id": "xmind",
+  "pluginName": "XMind 阅读器",
+  "description": "本地打开并解析 .xmind 思维导图：缩放、折叠、搜索、大纲与导出",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "🧠",
+  "logo": "assets/logo.png",
+  "main": "index.html",
+  "window": {
+    "width": 1280,
+    "height": 760
+  },
+  "features": [
+    {
+      "code": "xmind-open",
+      "explain": "XMind 阅读器 / 打开思维导图",
+      "cmds": ["XMind 阅读器", "xmind", "思维导图", "打开思维导图"]
+    }
+  ],
+  "keywords": ["mindmap", "脑图", "导图"]
+}

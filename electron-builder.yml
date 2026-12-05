@@ -1,0 +1,48 @@
+appId: com.cookietools.app
+productName: CookieTools
+copyright: Copyright © 2026 CookieTools
+asar: true
+compression: normal
+
+directories:
+  output: release
+
+files:
+  - src/**/*
+  - assets/**/*
+  - plugins/**/*
+  - package.json
+  - '!scripts/**/*'
+  - '!**/*.map'
+  - '!**/*.md'
+  - '!**/.git*'
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icon.png
+  artifactName: ${productName}-${version}-windows-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: CookieTools
+  uninstallDisplayName: ${productName}
+
+mac:
+  target:
+    - dmg
+  category: public.app-category.productivity
+  icon: assets/icon.png
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+
+dmg:
+  title: ${productName} ${version}
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}

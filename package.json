@@ -1,0 +1,35 @@
+{
+  "name": "cookie-tools",
+  "productName": "CookieTools",
+  "version": "0.1.0",
+  "description": "一个本地桌面启动器，支持安装与运行第三方插件",
+  "main": "src/main/main.js",
+  "author": "CookieTools",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "smoke": "electron . --smoke --disable-gpu",
+    "icons": "node scripts/generate-icons.js",
+    "dist": "npm run dist:win",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac --x64 --arm64",
+    "dist:mac:x64": "electron-builder --mac --x64",
+    "dist:mac:arm64": "electron-builder --mac --arm64"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "pinyin-pro": "^3.29.5"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "prettier": "^3.10.1"
+  }
+}

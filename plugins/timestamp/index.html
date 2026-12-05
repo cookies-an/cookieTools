@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>时间戳转换</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">⏱️</div>
+        <div>
+          <h1>时间戳转换</h1>
+          <p>输入时间戳或日期，自动识别并双向转换</p>
+        </div>
+        <span class="badge">离线可用</span>
+      </header>
+
+      <section class="panel">
+        <div class="input-row">
+          <input
+            id="mainInput"
+            type="text"
+            spellcheck="false"
+            placeholder="1700000000 或 2026-12-02 10:30:00"
+          />
+          <button class="button primary" id="nowButton">当前时间</button>
+        </div>
+        <div class="status" id="status">支持 10 位秒级、13 位毫秒级时间戳</div>
+      </section>
+
+      <section class="results" id="results"></section>
+
+      <footer class="foot">
+        <button class="link" id="copyAll">复制转换结果</button>
+        <span>点击任意结果可复制</span>
+      </footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/main.js"></script>
+  </body>
+</html>

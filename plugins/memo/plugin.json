@@ -1,0 +1,22 @@
+{
+  "id": "memo",
+  "pluginName": "备忘录",
+  "description": "Markdown 备忘录：快速记录、分组、编辑与实时预览，支持导入 / 导出",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "📝",
+  "logo": "assets/logo.png",
+  "main": "index.html",
+  "window": {
+    "width": 1180,
+    "height": 680
+  },
+  "features": [
+    {
+      "code": "memo",
+      "explain": "Markdown 备忘录",
+      "cmds": ["备忘录", "笔记", "memo", "notes"]
+    }
+  ],
+  "keywords": ["markdown", "待办", "记录", "笔记", "导入", "导出"]
+}

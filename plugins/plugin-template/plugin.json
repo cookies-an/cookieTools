@@ -1,0 +1,21 @@
+{
+  "id": "plugin-template",
+  "pluginName": "插件开发示例",
+  "description": "演示 CookieTools 插件结构、搜索功能与插件 API",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "🧩",
+  "main": "index.html",
+  "window": {
+    "width": 820,
+    "height": 680
+  },
+  "features": [
+    {
+      "code": "demo",
+      "explain": "插件开发示例 / API 试用",
+      "cmds": ["插件示例", "插件开发", "api", "template", "开发文档"]
+    }
+  ],
+  "keywords": ["插件", "开发", "示例", "文档"]
+}

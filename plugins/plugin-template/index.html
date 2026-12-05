@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>插件开发示例</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">🧩</div>
+        <div>
+          <h1>插件开发示例</h1>
+          <p>一个插件就是一个网页，通过 <code>window.ct</code> 调用桌面能力</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>最小插件结构</h2>
+          <button class="mini" id="copyManifest">复制示例</button>
+        </div>
+        <pre class="code"><code>my-plugin/
+├── plugin.json      # 插件清单（必需）
+├── index.html       # 入口页面
+├── css/
+│   └── style.css
+├── js/
+│   └── main.js
+└── assets/
+    └── logo.png     # 可选
+
+// plugin.json
+{
+  "pluginName": "我的插件",
+  "version": "1.0.0",
+  "main": "index.html",
+  "features": [
+    {
+      "code": "demo",
+      "explain": "示例功能",
+      "cmds": ["demo", "示例"]
+    }
+  ]
+}</code></pre>
+        <p class="note">
+          把整个文件夹（或打包成 zip）拖进启动器即可安装。入口页面运行在沙箱中，无法直接访问 Node.js。
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>体验插件 API</h2>
+          <span class="badge" id="envBadge"></span>
+        </div>
+        <div class="actions">
+          <button class="button" data-demo="copy">复制文本</button>
+          <button class="button" data-demo="notify">发送通知</button>
+          <button class="button" data-demo="storage">
+            存储计数 <span class="counter" id="counter">0</span>
+          </button>
+          <button class="button" data-demo="clipboard">读取剪贴板</button>
+          <button class="button" data-demo="grow">窗口加高</button>
+          <button class="button" data-demo="shrink">窗口变矮</button>
+        </div>
+        <div class="output" id="output">点击上面的按钮试试，结果显示在这里。</div>
+      </section>
+
+      <section class="card">
+        <h2>运行信息</h2>
+        <div class="info-grid">
+          <div><span>插件 ID</span><strong id="pluginId">-</strong></div>
+          <div><span>应用版本</span><strong id="appVersion">-</strong></div>
+          <div><span>插件目录</span><strong id="pluginPath" class="path">-</strong></div>
+          <div><span>数据文件</span><strong id="dataPath" class="path">-</strong></div>
+          <div><span>最近一次进入参数</span><strong id="enterPayload">-</strong></div>
+        </div>
+      </section>
+
+      <footer class="foot">在插件窗口按 <kbd>F12</kbd> 打开开发者工具，<kbd>F5</kbd> 重新加载。</footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/main.js"></script>
+  </body>
+</html>

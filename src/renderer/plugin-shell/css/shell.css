@@ -1,0 +1,237 @@
+:root {
+  --bar-bg: #1c1e25;
+  --bar-bg-soft: #20232b;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e9ebf2;
+  --muted: #9ba0b0;
+  --accent: #f7a94b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #17191f;
+  overflow: hidden;
+  color: var(--text);
+  font-family:
+    'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    'Microsoft YaHei',
+    sans-serif;
+  user-select: none;
+}
+
+.titlebar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #1e2028 0%, #1a1c22 100%);
+  -webkit-app-region: drag;
+}
+
+.icon-button,
+.tab,
+.win-button {
+  -webkit-app-region: no-drag;
+}
+
+.icon-button {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-button:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.icon-button.back {
+  width: auto;
+  height: 30px;
+  gap: 2px;
+  padding: 0 9px 0 5px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.icon-button.back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-button.back:hover {
+  background: rgba(247, 169, 75, 0.14);
+  border-color: rgba(247, 169, 75, 0.26);
+  color: var(--accent);
+}
+
+.back-label {
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.divider {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  margin: 0 2px;
+  background: var(--border);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  max-width: 380px;
+  padding: 0 6px 0 9px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.tab-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.tab-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.tab-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #d8dbe5;
+}
+
+.tab-close {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab-close svg {
+  width: 11px;
+  height: 11px;
+}
+
+.tab-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.drag-space {
+  flex: 1;
+  align-self: stretch;
+}
+
+.icon-button.more {
+  margin-right: 4px;
+}
+
+.icon-button.more svg {
+  width: 17px;
+  height: 17px;
+}
+
+.window-controls {
+  display: flex;
+  align-self: stretch;
+  -webkit-app-region: no-drag;
+}
+
+.win-button {
+  width: 44px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b9bdc9;
+  cursor: pointer;
+  transition:
+    background 100ms ease,
+    color 100ms ease;
+}
+
+.win-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.win-button:hover {
+  background: rgba(255, 255, 255, 0.085);
+  color: #ffffff;
+}
+
+.win-button.close:hover {
+  background: #d9382f;
+  color: #ffffff;
+}
+
+.win-button:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.win-button.close:active {
+  background: #b62b24;
+}

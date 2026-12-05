@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>JSON 工具</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">{ }</div>
+        <div class="hero-text">
+          <h1>JSON 工具</h1>
+          <p>格式化、压缩与校验，全程离线处理</p>
+        </div>
+        <button class="button ghost" id="pasteButton">粘贴剪贴板</button>
+      </header>
+
+      <div class="toolbar">
+        <button class="button primary" id="formatButton">格式化 <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
+        <button class="button" id="minifyButton">压缩</button>
+        <button class="button" id="validateButton">校验</button>
+        <button class="button" id="clearButton">清空</button>
+        <span class="status" id="status">等待输入</span>
+      </div>
+
+      <div class="searchbar">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="搜索键或值，Enter 跳到下一项"
+          aria-label="搜索 JSON 键或值"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="search-count" id="searchCount"></span>
+        <button class="mini" id="searchPrev" title="上一项" disabled>↑</button>
+        <button class="mini" id="searchNext" title="下一项" disabled>↓</button>
+        <button class="mini" id="searchClear" title="清除搜索">清除</button>
+      </div>
+
+      <div class="editors">
+        <section class="pane">
+          <div class="pane-head">
+            <span>输入</span>
+            <span class="pane-meta" id="inputMeta">0 字符</span>
+          </div>
+          <textarea id="inputArea" spellcheck="false" placeholder='{ "hello": "CookieTools" }'></textarea>
+        </section>
+
+        <section class="pane">
+          <div class="pane-head">
+            <span>输出</span>
+            <div class="pane-actions">
+              <span class="pane-meta" id="outputMeta"></span>
+              <button class="mini" id="copyButton">复制</button>
+            </div>
+          </div>
+          <pre id="outputArea" class="output" tabindex="0"></pre>
+        </section>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>计算器</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">🧮</div>
+        <div>
+          <h1>计算器</h1>
+          <p>支持 + − × ÷ % ^ 与括号，全程离线</p>
+        </div>
+        <span class="badge">Enter 计算</span>
+      </header>
+
+      <section class="display">
+        <input
+          id="expression"
+          class="expression"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="例如 (2+3)*4 或 2^10"
+        />
+        <div class="result-row">
+          <span class="equals-sign">=</span>
+          <span class="result" id="result">0</span>
+          <button class="copy-button" id="copyResult">复制结果</button>
+        </div>
+        <div class="error" id="error"></div>
+      </section>
+
+      <section class="keys" id="keys">
+        <button class="key fn" data-key="C">C</button>
+        <button class="key fn" data-key="(">(</button>
+        <button class="key fn" data-key=")">)</button>
+        <button class="key fn" data-key="back">⌫</button>
+
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key op" data-key="/">÷</button>
+
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key op" data-key="*">×</button>
+
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key op" data-key="-">−</button>
+
+        <button class="key" data-key="0">0</button>
+        <button class="key" data-key=".">.</button>
+        <button class="key equal" data-key="=">=</button>
+        <button class="key op" data-key="+">+</button>
+      </section>
+
+      <section class="extra-keys">
+        <button class="key slim" data-key="%">% 取模</button>
+        <button class="key slim" data-key="^">^ 幂</button>
+      </section>
+
+      <footer class="foot">
+        <span>Esc 清空 · 支持直接键盘输入</span>
+      </footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/main.js"></script>
+  </body>
+</html>

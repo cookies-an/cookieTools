@@ -1,0 +1,22 @@
+{
+  "id": "timestamp",
+  "pluginName": "时间戳转换",
+  "description": "Unix 时间戳、本地时间、UTC 与 ISO 时间互转",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "⏱️",
+  "main": "index.html",
+  "window": {
+    "width": 580,
+    "height": 600
+  },
+  "features": [
+    {
+      "code": "convert",
+      "explain": "时间戳 / 日期互转",
+      "cmds": ["时间戳", "timestamp", "unix", "ts", "时间转换"],
+      "smart": ["timestamp"]
+    }
+  ],
+  "keywords": ["时间", "日期", "转换"]
+}

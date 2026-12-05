@@ -1,0 +1,22 @@
+{
+  "id": "calculator",
+  "pluginName": "计算器",
+  "description": "本地表达式计算，支持四则运算、括号、幂与取模",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "🧮",
+  "main": "index.html",
+  "window": {
+    "width": 560,
+    "height": 640
+  },
+  "features": [
+    {
+      "code": "calculate",
+      "explain": "计算器 / 表达式计算",
+      "cmds": ["计算", "计算器", "calculator", "calc", "算一下", "="],
+      "smart": ["math"]
+    }
+  ],
+  "keywords": ["数学", "表达式", "算数", "加减乘除"]
+}
