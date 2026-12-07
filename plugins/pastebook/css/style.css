@@ -110,7 +110,9 @@ body {
 }
 
 textarea,
-input[type='search'] {
+input[type='text'],
+input[type='search'],
+select {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -118,6 +120,19 @@ input[type='search'] {
   color: var(--text);
   font: inherit;
   outline: none;
+}
+
+.composer-fields {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.composer-fields input {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 11.5px;
 }
 
 textarea {
@@ -132,12 +147,15 @@ textarea {
 }
 
 textarea:focus,
-input[type='search']:focus {
+input[type='text']:focus,
+input[type='search']:focus,
+select:focus {
   border-color: rgba(247, 169, 75, 0.55);
   box-shadow: 0 0 0 2px rgba(247, 169, 75, 0.1);
 }
 
 textarea::placeholder,
+input[type='text']::placeholder,
 input[type='search']::placeholder {
   color: #6e7383;
 }
@@ -235,8 +253,9 @@ kbd {
   justify-content: flex-end;
 }
 
-.filter input[type='search'] {
-  width: 200px;
+.filter input[type='search'],
+.filter select {
+  width: 160px;
   height: 27px;
   padding: 0 9px;
   font-size: 11.5px;
@@ -283,6 +302,26 @@ kbd {
   user-select: text;
 }
 
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.item-category {
+  font-size: 10px;
+  color: #ffd39a;
+  border: 1px solid rgba(247, 169, 75, 0.32);
+  background: rgba(247, 169, 75, 0.1);
+  border-radius: 999px;
+  padding: 2px 7px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .item-time {
   flex: none;
   font-size: 10.5px;
@@ -312,9 +351,21 @@ kbd {
   overflow: auto;
 }
 
+.edit-fields {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-fields input {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
 .edit-area {
   min-height: 120px;
-  margin-top: 9px;
   font-size: 11.5px;
 }
 

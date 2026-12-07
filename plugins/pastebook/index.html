@@ -25,10 +25,30 @@
           <h2>新增片段</h2>
           <span class="hint" id="inputMeta">0 字符</span>
         </div>
+        <div class="composer-fields">
+          <input
+            id="noteInput"
+            type="text"
+            placeholder="备注 / 标题（可选，留空取正文首行）"
+            aria-label="备注或标题"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <input
+            id="categoryInput"
+            type="text"
+            list="categoryOptions"
+            placeholder="分类（可选）"
+            aria-label="分类"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <datalist id="categoryOptions"></datalist>
+        </div>
         <textarea
           id="inputArea"
           spellcheck="false"
-          placeholder="输入文本，或点击「粘贴剪贴板」收起当前剪贴板内容…"
+          placeholder="输入正文，或点击「粘贴剪贴板」收起当前剪贴板内容…"
         ></textarea>
         <div class="composer-actions">
           <button class="button primary" id="pasteButton" type="button">粘贴剪贴板</button>
@@ -43,11 +63,14 @@
         <div class="card-head list-head">
           <h2>我的片段</h2>
           <div class="filter">
+            <select id="categoryFilter" aria-label="按分类筛选">
+              <option value="">全部分类</option>
+            </select>
             <input
               id="searchInput"
               type="search"
-              placeholder="搜索片段内容"
-              aria-label="搜索片段内容"
+              placeholder="搜索备注 / 正文 / 分类"
+              aria-label="搜索片段"
               autocomplete="off"
               spellcheck="false"
             />

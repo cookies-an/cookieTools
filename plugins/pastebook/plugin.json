@@ -1,7 +1,7 @@
 {
   "id": "pastebook",
   "pluginName": "粘贴本",
-  "description": "把剪贴板文本收进本地粘贴本：支持多条片段、搜索、置顶、编辑与一键复制",
+  "description": "把剪贴板文本收进本地粘贴本：备注与正文分开、支持分类、搜索、置顶、编辑与一键复制",
   "version": "1.0.0",
   "author": "CookieTools",
   "icon": "📋",

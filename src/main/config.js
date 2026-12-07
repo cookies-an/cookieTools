@@ -35,8 +35,14 @@ class Config {
           ? raw.recents.filter((v) => typeof v === 'string').slice(0, 12)
           : [],
       };
-      if (this.data.pastebookHotkey === 'Control+Shift+Alt+V') {
+      if (
+        this.data.pastebookHotkey === 'Control+Shift+Alt+V' ||
+        this.data.pastebookHotkey === 'Control+Alt+C'
+      ) {
         this.data.pastebookHotkey = DEFAULT_PASTEBOOK_HOTKEY;
+      }
+      if (this.data.pastebookPasteHotkey === 'Control+Alt+V') {
+        this.data.pastebookPasteHotkey = DEFAULT_PASTEBOOK_PASTE_HOTKEY;
       }
     } catch {
       this.data = { ...DEFAULTS, disabledPlugins: [], recents: [] };

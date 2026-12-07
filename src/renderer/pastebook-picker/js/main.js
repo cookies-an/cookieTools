@@ -5,12 +5,14 @@
 
   const ui = {
     search: document.getElementById('searchInput'),
+    categoryFilters: document.getElementById('categoryFilters'),
     list: document.getElementById('list'),
     count: document.getElementById('count'),
   };
 
   let items = [];
   let visible = [];
+  let currentCategory = '';
   let selected = 0;
   let picking = false;
   let loadError = '';
@@ -24,9 +26,33 @@
     return '无标题片段';
   }
 
+  function renderCategories() {
+    const categories = [...new Set(items.map((item) => item.category).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'zh-CN'),
+    );
+    if (currentCategory && !categories.includes(currentCategory)) currentCategory = '';
+
+    ui.categoryFilters.textContent = '';
+    const values = ['', ...categories];
+    values.forEach((value) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'category-chip' + (value === currentCategory ? ' active' : '');
+      button.dataset.category = value;
+      button.textContent = value || '全部';
+      ui.categoryFilters.appendChild(button);
+    });
+  }
+
   function render() {
+    renderCategories();
     const keyword = ui.search.value.trim().toLowerCase();
-    visible = items.filter((item) => !keyword || item.text.toLowerCase().indexOf(keyword) >= 0);
+    visible = items.filter((item) => {
+      if (currentCategory && item.category !== currentCategory) return false;
+      if (!keyword) return true;
+      const haystack = `${item.note || ''} ${item.category || ''} ${item.text || ''}`.toLowerCase();
+      return haystack.indexOf(keyword) >= 0;
+    });
     if (selected >= visible.length) selected = 0;
     ui.count.textContent = `${visible.length} 条`;
     ui.list.textContent = '';
@@ -47,10 +73,11 @@
 
       const title = document.createElement('span');
       title.className = 'item-title';
-      title.textContent = titleOf(item.text);
+      title.textContent = item.note || titleOf(item.text);
       const preview = document.createElement('span');
       preview.className = 'item-preview';
-      preview.textContent = item.preview || item.text.slice(0, 90);
+      const category = item.category ? `[${item.category}] ` : '';
+      preview.textContent = category + (item.preview || item.text.slice(0, 90));
       button.append(title, preview);
       ui.list.appendChild(button);
     });
@@ -74,6 +101,14 @@
   }
 
   ui.search.addEventListener('input', () => {
+    selected = 0;
+    render();
+  });
+
+  ui.categoryFilters.addEventListener('click', (event) => {
+    const chip = event.target.closest('.category-chip');
+    if (!chip) return;
+    currentCategory = chip.dataset.category || '';
     selected = 0;
     render();
   });

@@ -13,6 +13,15 @@ function previewOf(text) {
     .slice(0, 90);
 }
 
+function noteOf(text) {
+  const lines = String(text || '').split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed) return trimmed.length > 60 ? trimmed.slice(0, 59) + '…' : trimmed;
+  }
+  return '无标题片段';
+}
+
 function notify(title, body) {
   if (!Notification.isSupported()) return;
   try {
@@ -66,6 +75,8 @@ async function captureClipboard({ store, config, notifyUser = true } = {}) {
       store.putDoc(PLUGIN_ID, {
         _id: existing._id,
         text: clean,
+        note: typeof existing.note === 'string' ? existing.note : noteOf(clean),
+        category: typeof existing.category === 'string' ? existing.category : '',
         pinned: !!existing.pinned,
         createdAt: Number(existing.createdAt) || now,
         updatedAt: now,
@@ -74,6 +85,8 @@ async function captureClipboard({ store, config, notifyUser = true } = {}) {
       store.putDoc(PLUGIN_ID, {
         _id: `${PREFIX}${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
         text: clean,
+        note: noteOf(clean),
+        category: '',
         pinned: false,
         createdAt: now,
         updatedAt: now,
@@ -97,6 +110,8 @@ function listSnippets({ store, config, limit = 200 } = {}) {
     .map((doc) => ({
       id: doc._id,
       text: String(doc.text),
+      note: typeof doc.note === 'string' && doc.note ? doc.note : noteOf(doc.text),
+      category: typeof doc.category === 'string' ? doc.category : '',
       preview: previewOf(doc.text),
       pinned: !!doc.pinned,
       updatedAt: Number(doc.updatedAt) || 0,
@@ -117,7 +132,8 @@ async function pickSnippet({ store, config, id, notifyUser = true } = {}) {
   }
 
   if (notifyUser) {
-    notify('已复制粘贴本片段', `${previewOf(doc.text)}，按 Ctrl+V 粘贴`);
+    const note = typeof doc.note === 'string' && doc.note ? doc.note : noteOf(doc.text);
+    notify('已复制粘贴本片段', `${note}：${previewOf(doc.text)}，按 Ctrl+V 粘贴`);
   }
   return { ok: true, preview: previewOf(doc.text) };
 }

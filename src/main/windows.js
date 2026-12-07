@@ -993,7 +993,7 @@ class WindowManager {
       return { ok: true, accelerator: '' };
     }
 
-    const candidates = [preferred, DEFAULT_PASTEBOOK_HOTKEY, 'Control+Alt+X', 'Control+Alt+Q'].filter(
+    const candidates = [preferred, DEFAULT_PASTEBOOK_HOTKEY, 'Control+Alt+C', 'Alt+X'].filter(
       (value, index, list) =>
         !!value && list.findIndex((item) => item.toLowerCase() === value.toLowerCase()) === index,
     );
@@ -1113,7 +1113,7 @@ class WindowManager {
       return { ok: true, accelerator: '' };
     }
 
-    const candidates = [preferred, DEFAULT_PASTEBOOK_PASTE_HOTKEY, 'Control+Alt+B', 'Control+Alt+N'].filter(
+    const candidates = [preferred, DEFAULT_PASTEBOOK_PASTE_HOTKEY, 'Control+Alt+V', 'Alt+B'].filter(
       (value, index, list) =>
         !!value && list.findIndex((item) => item.toLowerCase() === value.toLowerCase()) === index,
     );

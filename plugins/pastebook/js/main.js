@@ -9,6 +9,10 @@
 
   const ui = {
     input: document.getElementById('inputArea'),
+    noteInput: document.getElementById('noteInput'),
+    categoryInput: document.getElementById('categoryInput'),
+    categoryOptions: document.getElementById('categoryOptions'),
+    categoryFilter: document.getElementById('categoryFilter'),
     inputMeta: document.getElementById('inputMeta'),
     pasteButton: document.getElementById('pasteButton'),
     saveButton: document.getElementById('saveButton'),
@@ -22,6 +26,7 @@
 
   let snippets = [];
   let keyword = '';
+  let currentCategory = '';
   let pinnedOnly = false;
   let editingId = null;
   let toastTimer = 0;
@@ -65,10 +70,13 @@
 
   function normalizeDoc(doc) {
     const created = Number(doc.createdAt) || Date.now();
+    const text = String(doc.text || '');
     return {
       _id: String(doc._id || ''),
       _rev: doc._rev,
-      text: String(doc.text || ''),
+      text,
+      note: typeof doc.note === 'string' ? doc.note : titleOf(text),
+      category: typeof doc.category === 'string' ? doc.category : '',
       createdAt: created,
       updatedAt: Number(doc.updatedAt) || created,
       pinned: !!doc.pinned,
@@ -140,6 +148,8 @@
     const doc = {
       _id: item._id,
       text: item.text,
+      note: item.note || '',
+      category: item.category || '',
       pinned: !!item.pinned,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
@@ -180,10 +190,10 @@
     throw new Error('当前环境不支持复制');
   }
 
-  async function addSnippet(text) {
+  async function addSnippet(text, note, category) {
     const clean = String(text ?? '');
     if (!clean.trim()) {
-      showToast('内容为空，未保存');
+      showToast('正文为空，未保存');
       return false;
     }
     if (clean.length > MAX_TEXT) {
@@ -191,17 +201,37 @@
       return false;
     }
 
+    const cleanNote =
+      note === undefined
+        ? undefined
+        : String(note || '')
+            .trim()
+            .slice(0, 120);
+    const cleanCategory =
+      category === undefined
+        ? undefined
+        : String(category || '')
+            .trim()
+            .slice(0, 40);
     const existing = snippets.find((item) => item.text === clean);
     if (existing) {
-      const previous = existing.updatedAt;
+      const previous = {
+        note: existing.note,
+        category: existing.category,
+        updatedAt: existing.updatedAt,
+      };
+      if (cleanNote !== undefined) existing.note = cleanNote || titleOf(clean);
+      if (cleanCategory !== undefined) existing.category = cleanCategory;
       existing.updatedAt = Date.now();
       try {
         await persistSnippet(existing);
         await loadSnippets();
-        showToast('相同片段已存在，已更新到顶部');
+        showToast('相同正文已存在，已更新备注和分类');
         return true;
       } catch (err) {
-        existing.updatedAt = previous;
+        existing.note = previous.note;
+        existing.category = previous.category;
+        existing.updatedAt = previous.updatedAt;
         showToast('保存失败：' + (err.message || err));
         return false;
       }
@@ -211,6 +241,8 @@
     const item = normalizeDoc({
       _id: newId(),
       text: clean,
+      note: cleanNote === undefined ? titleOf(clean) : cleanNote || titleOf(clean),
+      category: cleanCategory === undefined ? '' : cleanCategory,
       createdAt: now,
       updatedAt: now,
       pinned: false,
@@ -245,20 +277,43 @@
     head.className = 'item-head';
     const title = document.createElement('span');
     title.className = 'item-title';
-    title.textContent = titleOf(item.text);
+    title.textContent = item.note || titleOf(item.text);
     title.title = item.text.slice(0, 500);
+    const meta = document.createElement('span');
+    meta.className = 'item-meta';
+    if (item.category) {
+      const category = document.createElement('span');
+      category.className = 'item-category';
+      category.textContent = item.category;
+      meta.appendChild(category);
+    }
     const time = document.createElement('span');
     time.className = 'item-time';
     time.textContent = formatTime(item.updatedAt);
     time.title = new Date(item.updatedAt).toLocaleString();
-    head.append(title, time);
+    meta.appendChild(time);
+    head.append(title, meta);
 
     let body;
     if (editingId === item._id) {
-      body = document.createElement('textarea');
-      body.className = 'edit-area';
-      body.spellcheck = false;
-      body.value = item.text;
+      body = document.createElement('div');
+      body.className = 'edit-fields';
+      const note = document.createElement('input');
+      note.type = 'text';
+      note.className = 'edit-note';
+      note.value = item.note || '';
+      note.placeholder = '备注 / 标题';
+      const category = document.createElement('input');
+      category.type = 'text';
+      category.className = 'edit-category';
+      category.value = item.category || '';
+      category.placeholder = '分类';
+      category.setAttribute('list', 'categoryOptions');
+      const area = document.createElement('textarea');
+      area.className = 'edit-area';
+      area.spellcheck = false;
+      area.value = item.text;
+      body.append(note, category, area);
     } else {
       body = document.createElement('pre');
       body.className = 'preview';
@@ -284,11 +339,41 @@
     return card;
   }
 
+  function renderCategories() {
+    const categories = [...new Set(snippets.map((item) => item.category).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'zh-CN'),
+    );
+    if (currentCategory && !categories.includes(currentCategory)) currentCategory = '';
+
+    ui.categoryFilter.textContent = '';
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = '全部分类';
+    ui.categoryFilter.appendChild(all);
+    categories.forEach((category) => {
+      const option = document.createElement('option');
+      option.value = category;
+      option.textContent = category;
+      ui.categoryFilter.appendChild(option);
+    });
+    ui.categoryFilter.value = currentCategory;
+
+    ui.categoryOptions.textContent = '';
+    categories.forEach((category) => {
+      const option = document.createElement('option');
+      option.value = category;
+      ui.categoryOptions.appendChild(option);
+    });
+  }
+
   function render() {
     ui.itemCount.textContent = snippets.length + ' 条片段';
+    renderCategories();
     const visible = snippets.filter((item) => {
       if (pinnedOnly && !item.pinned) return false;
-      return !keyword || item.text.toLowerCase().indexOf(keyword) >= 0;
+      if (currentCategory && item.category !== currentCategory) return false;
+      const haystack = `${item.note} ${item.category} ${item.text}`.toLowerCase();
+      return !keyword || haystack.indexOf(keyword) >= 0;
     });
 
     ui.list.textContent = '';
@@ -299,6 +384,8 @@
         empty.textContent = '还没有片段。复制一段文本，点击「粘贴剪贴板」就能收进来。';
       } else if (keyword) {
         empty.textContent = '没有找到匹配的片段。';
+      } else if (currentCategory) {
+        empty.textContent = `「${currentCategory}」下还没有片段。`;
       } else {
         empty.textContent = '还没有置顶的片段。';
       }
@@ -346,27 +433,40 @@
     if (action === 'save-edit') {
       const card = button.closest('.item');
       const area = card && card.querySelector('.edit-area');
+      const noteEl = card && card.querySelector('.edit-note');
+      const categoryEl = card && card.querySelector('.edit-category');
       if (!area) return;
       const text = area.value;
       if (!text.trim()) {
-        showToast('内容为空，未保存');
+        showToast('正文为空，未保存');
         return;
       }
       if (text.length > MAX_TEXT) {
         showToast('文本过长，最多保存 ' + MAX_TEXT + ' 个字符');
         return;
       }
-      if (text !== item.text) {
-        const previousText = item.text;
-        const previousTime = item.updatedAt;
+      const note = noteEl ? noteEl.value.trim().slice(0, 120) : item.note;
+      const category = categoryEl ? categoryEl.value.trim().slice(0, 40) : item.category;
+      const changed = text !== item.text || note !== (item.note || '') || category !== (item.category || '');
+      if (changed) {
+        const previous = {
+          text: item.text,
+          note: item.note,
+          category: item.category,
+          updatedAt: item.updatedAt,
+        };
         item.text = text;
+        item.note = note || titleOf(text);
+        item.category = category;
         item.updatedAt = Date.now();
         try {
           await persistSnippet(item);
           showToast('片段已更新');
         } catch (err) {
-          item.text = previousText;
-          item.updatedAt = previousTime;
+          item.text = previous.text;
+          item.note = previous.note;
+          item.category = previous.category;
+          item.updatedAt = previous.updatedAt;
           showToast('保存失败：' + (err.message || err));
         }
       }
@@ -430,14 +530,18 @@
 
   ui.saveButton.addEventListener('click', async () => {
     await ready;
-    const saved = await addSnippet(ui.input.value);
+    const saved = await addSnippet(ui.input.value, ui.noteInput.value, ui.categoryInput.value);
     if (saved) {
+      ui.noteInput.value = '';
+      ui.categoryInput.value = '';
       ui.input.value = '';
       updateMeta();
     }
   });
 
   ui.clearInputButton.addEventListener('click', () => {
+    ui.noteInput.value = '';
+    ui.categoryInput.value = '';
     ui.input.value = '';
     updateMeta();
     ui.input.focus();
@@ -453,6 +557,11 @@
 
   ui.searchInput.addEventListener('input', () => {
     keyword = ui.searchInput.value.trim().toLowerCase();
+    render();
+  });
+
+  ui.categoryFilter.addEventListener('change', () => {
+    currentCategory = ui.categoryFilter.value;
     render();
   });
 

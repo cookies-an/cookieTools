@@ -95,6 +95,36 @@ input[type='search']::placeholder {
   color: #6e7383;
 }
 
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: none;
+}
+
+.category-chip {
+  height: 25px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.category-chip:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+}
+
+.category-chip.active {
+  border-color: rgba(247, 169, 75, 0.55);
+  background: rgba(247, 169, 75, 0.14);
+  color: #ffd39a;
+}
+
 .list {
   flex: 1;
   min-height: 0;
