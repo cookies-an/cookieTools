@@ -70,6 +70,16 @@ function registerIpc({ windows, paths, store }) {
     });
   };
 
+  const handleFromPastebookPicker = (channel, fn) => {
+    ipcMain.handle(channel, (event, ...args) => {
+      const picker = windows.pastebookPicker;
+      if (!picker || picker.isDestroyed() || event.sender.id !== picker.webContents.id) {
+        throw new Error('未授权的调用来源');
+      }
+      return fn(...args);
+    });
+  };
+
   /* ------------------------------------------------ 启动器 */
 
   handleFromLauncher('launcher:get-state', () => windows.getState());
@@ -101,9 +111,21 @@ function registerIpc({ windows, paths, store }) {
   );
   handleFromLauncher('launcher:open-path', (kind) => windows.openDir(kind === 'data' ? 'data' : 'plugins'));
   handleFromLauncher('launcher:set-hotkey', (accelerator) => windows.setHotkey(accelerator));
+  handleFromLauncher('launcher:set-pastebook-hotkey', (accelerator) =>
+    windows.setPastebookHotkey(accelerator),
+  );
+  handleFromLauncher('launcher:set-pastebook-paste-hotkey', (accelerator) =>
+    windows.setPastebookPasteHotkey(accelerator),
+  );
   handleFromLauncher('launcher:set-auto-launch', (enabled) => windows.setAutoLaunch(!!enabled));
   handleFromLauncher('launcher:reload', () => windows.reloadPlugins());
   handleFromLauncher('launcher:quit', () => app.quit());
+
+  /* ------------------------------------------------ 粘贴本选择弹窗 */
+
+  handleFromPastebookPicker('pastebook-picker:items', () => windows.getPastebookPickerItems());
+  handleFromPastebookPicker('pastebook-picker:pick', (id) => windows.pickPastebookSnippet(String(id || '')));
+  handleFromPastebookPicker('pastebook-picker:close', () => windows.closePastebookPicker());
 
   /* ------------------------------------------------ 插件窗口外壳 */
 
@@ -140,12 +162,12 @@ function registerIpc({ windows, paths, store }) {
 
   /* ------------------------------------------------ 插件 API */
 
-  handleFromPlugin('ct:clipboard-read', () => clipboard.readText());
+  handleFromPlugin('ct:clipboard-read', async () => await clipboard.readText());
 
-  handleFromPlugin('ct:clipboard-write', (_plugin, _event, text) => {
+  handleFromPlugin('ct:clipboard-write', async (_plugin, _event, text) => {
     if (typeof text !== 'string') throw new Error('copyText 需要字符串参数');
     if (Buffer.byteLength(text, 'utf8') > MAX_TEXT_BYTES) throw new Error('文本内容过大');
-    clipboard.writeText(text);
+    await clipboard.writeText(text);
     return true;
   });
 

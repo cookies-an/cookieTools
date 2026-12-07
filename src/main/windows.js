@@ -4,8 +4,16 @@ const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
 const { BrowserWindow, WebContentsView, Menu, dialog, shell, clipboard, screen, app } = require('electron');
-const { APP_NAME, DEFAULT_HOTKEY, SCHEME, VERSION } = require('./constants');
+const {
+  APP_NAME,
+  DEFAULT_HOTKEY,
+  DEFAULT_PASTEBOOK_HOTKEY,
+  DEFAULT_PASTEBOOK_PASTE_HOTKEY,
+  SCHEME,
+  VERSION,
+} = require('./constants');
 const { normalizePath } = require('./storage');
+const { captureClipboard, listSnippets, pickSnippet, PLUGIN_ID: PASTEBOOK_ID } = require('./pastebook');
 const { AppIndex } = require('./apps');
 const { EverythingSearch } = require('./everything');
 const { previewFile: buildFilePreview } = require('./file-preview');
@@ -35,6 +43,9 @@ class WindowManager {
     this.pendingCloses = new Map();
     this.hotkeys = null;
     this.hotkeyError = '';
+    this.pastebookHotkeyError = '';
+    this.pastebookPasteHotkeyError = '';
+    this.pastebookPicker = null;
     this.onHotkeyChanged = null;
     this.devMode = process.argv.includes('--dev');
     this.hideLock = false;
@@ -154,7 +165,13 @@ class WindowManager {
       version: VERSION,
       hotkey: this.config.get('hotkey') || DEFAULT_HOTKEY,
       hotkeyError: this.hotkeyError,
+      pastebookHotkey: this.config.get('pastebookHotkey') || '',
+      pastebookHotkeyError: this.pastebookHotkeyError,
+      pastebookPasteHotkey: this.config.get('pastebookPasteHotkey') || '',
+      pastebookPasteHotkeyError: this.pastebookPasteHotkeyError,
+      pastebookAvailable: !!this.plugins.get(PASTEBOOK_ID),
       autoLaunch: !!this.config.get('autoLaunch'),
+      autoLaunchActual: app.isPackaged ? !!app.getLoginItemSettings().openAtLogin : null,
       isPackaged: app.isPackaged,
       devMode: this.devMode,
       dirs: {
@@ -880,7 +897,7 @@ class WindowManager {
       { label: '打开插件', click: () => this.openPlugin(plugin) },
       {
         label: '复制插件 ID',
-        click: () => clipboard.writeText(plugin.id),
+        click: () => clipboard.writeText(plugin.id).catch(() => {}),
       },
       {
         label: '在资源管理器中显示',
@@ -951,7 +968,7 @@ class WindowManager {
 
     let lastError = '';
     for (const candidate of candidates) {
-      const result = this.hotkeys.register(candidate, () => this.toggleLauncher());
+      const result = this.hotkeys.register('launcher', candidate, () => this.toggleLauncher());
       if (result.ok) {
         if (candidate !== preferred) {
           this.config.set('hotkey', candidate);
@@ -966,9 +983,197 @@ class WindowManager {
     return { ok: false, error: this.hotkeyError };
   }
 
+  registerPastebookHotkey() {
+    if (!this.hotkeys) return { ok: false, error: '快捷键未初始化' };
+    if (!this.plugins.get(PASTEBOOK_ID)) return { ok: false, error: '粘贴本插件不存在' };
+    const configured = this.config.get('pastebookHotkey');
+    const preferred = typeof configured === 'string' ? configured.trim() : DEFAULT_PASTEBOOK_HOTKEY;
+    if (!preferred) {
+      this.pastebookHotkeyError = '';
+      return { ok: true, accelerator: '' };
+    }
+
+    const candidates = [preferred, DEFAULT_PASTEBOOK_HOTKEY, 'Control+Alt+X', 'Control+Alt+Q'].filter(
+      (value, index, list) =>
+        !!value && list.findIndex((item) => item.toLowerCase() === value.toLowerCase()) === index,
+    );
+
+    let lastError = '';
+    for (const candidate of candidates) {
+      const result = this.hotkeys.register('pastebook', candidate, () => this.capturePastebookClipboard());
+      if (result.ok) {
+        if (candidate !== preferred) {
+          this.config.set('pastebookHotkey', candidate);
+          this.pastebookHotkeyError = `${preferred} 被占用，已自动改用 ${candidate}，可在偏好设置中修改`;
+        } else {
+          this.pastebookHotkeyError = '';
+        }
+        return result;
+      }
+      lastError = result.error;
+    }
+
+    this.pastebookHotkeyError = lastError || '粘贴本快捷键注册失败';
+    return { ok: false, error: this.pastebookHotkeyError };
+  }
+
+  setPastebookHotkey(accelerator) {
+    if (!this.hotkeys) return { ok: false, error: '快捷键未初始化' };
+    if (!this.plugins.get(PASTEBOOK_ID)) return { ok: false, error: '粘贴本插件不存在' };
+    const value = typeof accelerator === 'string' ? accelerator.trim() : '';
+
+    if (!value) {
+      this.hotkeys.unregister('pastebook');
+      this.config.set('pastebookHotkey', '');
+      this.pastebookHotkeyError = '';
+      this.send('launcher:plugins-changed');
+      return { ok: true, accelerator: '' };
+    }
+
+    const result = this.hotkeys.register('pastebook', value, () => this.capturePastebookClipboard());
+    if (result.ok) {
+      this.config.set('pastebookHotkey', result.accelerator);
+      this.pastebookHotkeyError = '';
+    } else {
+      this.pastebookHotkeyError = result.error;
+    }
+    this.send('launcher:plugins-changed');
+    return result;
+  }
+
+  async capturePastebookClipboard() {
+    const result = await captureClipboard({ store: this.store, config: this.config });
+    if (result.ok) this.notifyPastebookChanged();
+    return result;
+  }
+
+  showPastebookPicker() {
+    if (this.pastebookPicker && !this.pastebookPicker.isDestroyed()) {
+      this.pastebookPicker.focus();
+      return;
+    }
+
+    const win = new BrowserWindow({
+      width: 560,
+      height: 480,
+      show: false,
+      frame: false,
+      resizable: false,
+      movable: true,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      alwaysOnTop: true,
+      hasShadow: true,
+      backgroundColor: '#17191f',
+      title: '粘贴本 · 选择片段',
+      webPreferences: {
+        preload: this.paths.pastebookPickerPreload,
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    win.loadFile(this.paths.pastebookPickerHtml);
+    win.once('ready-to-show', () => {
+      win.show();
+      win.focus();
+    });
+    win.on('blur', () => this.closePastebookPicker());
+    win.on('closed', () => {
+      if (this.pastebookPicker === win) this.pastebookPicker = null;
+    });
+    this.pastebookPicker = win;
+  }
+
+  closePastebookPicker() {
+    const win = this.pastebookPicker;
+    this.pastebookPicker = null;
+    if (win && !win.isDestroyed()) win.close();
+  }
+
+  getPastebookPickerItems() {
+    return listSnippets({ store: this.store, config: this.config });
+  }
+
+  async pickPastebookSnippet(id) {
+    const result = await pickSnippet({ store: this.store, config: this.config, id });
+    if (result.ok) this.closePastebookPicker();
+    return result;
+  }
+
+  registerPastebookPasteHotkey() {
+    if (!this.hotkeys) return { ok: false, error: '快捷键未初始化' };
+    if (!this.plugins.get(PASTEBOOK_ID)) return { ok: false, error: '粘贴本插件不存在' };
+    const configured = this.config.get('pastebookPasteHotkey');
+    const preferred = typeof configured === 'string' ? configured.trim() : DEFAULT_PASTEBOOK_PASTE_HOTKEY;
+    if (!preferred) {
+      this.pastebookPasteHotkeyError = '';
+      return { ok: true, accelerator: '' };
+    }
+
+    const candidates = [preferred, DEFAULT_PASTEBOOK_PASTE_HOTKEY, 'Control+Alt+B', 'Control+Alt+N'].filter(
+      (value, index, list) =>
+        !!value && list.findIndex((item) => item.toLowerCase() === value.toLowerCase()) === index,
+    );
+
+    let lastError = '';
+    for (const candidate of candidates) {
+      const result = this.hotkeys.register('pastebook-paste', candidate, () => this.showPastebookPicker());
+      if (result.ok) {
+        if (candidate !== preferred) {
+          this.config.set('pastebookPasteHotkey', candidate);
+          this.pastebookPasteHotkeyError = `${preferred} 被占用，已自动改用 ${candidate}，可在偏好设置中修改`;
+        } else {
+          this.pastebookPasteHotkeyError = '';
+        }
+        return result;
+      }
+      lastError = result.error;
+    }
+
+    this.pastebookPasteHotkeyError = lastError || '快捷粘贴快捷键注册失败';
+    return { ok: false, error: this.pastebookPasteHotkeyError };
+  }
+
+  setPastebookPasteHotkey(accelerator) {
+    if (!this.hotkeys) return { ok: false, error: '快捷键未初始化' };
+    if (!this.plugins.get(PASTEBOOK_ID)) return { ok: false, error: '粘贴本插件不存在' };
+    const value = typeof accelerator === 'string' ? accelerator.trim() : '';
+
+    if (!value) {
+      this.hotkeys.unregister('pastebook-paste');
+      this.config.set('pastebookPasteHotkey', '');
+      this.pastebookPasteHotkeyError = '';
+      this.send('launcher:plugins-changed');
+      return { ok: true, accelerator: '' };
+    }
+
+    const result = this.hotkeys.register('pastebook-paste', value, () => this.showPastebookPicker());
+    if (result.ok) {
+      this.config.set('pastebookPasteHotkey', result.accelerator);
+      this.pastebookPasteHotkeyError = '';
+    } else {
+      this.pastebookPasteHotkeyError = result.error;
+    }
+    this.send('launcher:plugins-changed');
+    return result;
+  }
+
+  notifyPastebookChanged() {
+    const view = this.pluginViews.get(PASTEBOOK_ID);
+    if (!view || !view.webContents || view.webContents.isDestroyed()) return;
+    try {
+      view.webContents.send('ct:pastebook-changed');
+    } catch {
+      /* ignore */
+    }
+  }
+
   setHotkey(accelerator) {
     if (!this.hotkeys) return { ok: false, error: '快捷键未初始化' };
-    const result = this.hotkeys.register(accelerator, () => this.toggleLauncher());
+    const result = this.hotkeys.register('launcher', accelerator, () => this.toggleLauncher());
     if (result.ok) {
       this.config.set('hotkey', result.accelerator);
       this.hotkeyError = '';
@@ -980,17 +1185,47 @@ class WindowManager {
     return result;
   }
 
-  setAutoLaunch(enabled) {
-    this.config.set('autoLaunch', !!enabled);
-    if (app.isPackaged) {
-      try {
-        app.setLoginItemSettings({ openAtLogin: !!enabled, path: process.execPath });
-      } catch (err) {
-        return { ok: false, error: err.message };
-      }
-      return { ok: true, note: enabled ? '已开启开机自启' : '已关闭开机自启' };
+  loginItemOptions(enabled) {
+    const options = { openAtLogin: !!enabled };
+    if (process.platform === 'win32') {
+      options.path = process.execPath;
+      options.args = [];
     }
-    return { ok: true, note: '开发模式下仅记录设置，打包安装后生效' };
+    return options;
+  }
+
+  syncAutoLaunch() {
+    if (!app.isPackaged) return { ok: true, synchronized: false };
+    const enabled = !!this.config.get('autoLaunch');
+    try {
+      app.setLoginItemSettings(this.loginItemOptions(enabled));
+      const actual = !!app.getLoginItemSettings().openAtLogin;
+      if (actual !== enabled) {
+        return { ok: false, error: '系统未接受开机自启设置，请在系统启动项设置中检查' };
+      }
+      return { ok: true, synchronized: true, enabled };
+    } catch (err) {
+      return { ok: false, error: err.message || '同步开机自启失败' };
+    }
+  }
+
+  setAutoLaunch(enabled) {
+    const want = !!enabled;
+    this.config.set('autoLaunch', want);
+    if (!app.isPackaged) {
+      return { ok: true, note: '开发模式下仅记录设置，运行安装包后生效' };
+    }
+
+    try {
+      app.setLoginItemSettings(this.loginItemOptions(want));
+      const actual = !!app.getLoginItemSettings().openAtLogin;
+      if (actual !== want) {
+        return { ok: false, error: '系统未接受开机自启设置，请在系统启动项设置中检查' };
+      }
+      return { ok: true, note: want ? '已开启开机自启' : '已关闭开机自启' };
+    } catch (err) {
+      return { ok: false, error: err.message || '设置开机自启失败' };
+    }
   }
 
   prepareQuit() {
@@ -1019,6 +1254,7 @@ class WindowManager {
     this.pluginViews.clear();
     this.pluginByWebContents.clear();
     this.shellByWebContents.clear();
+    this.closePastebookPicker();
   }
 }
 

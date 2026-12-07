@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>粘贴本</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">📋</div>
+        <div class="hero-text">
+          <h1>粘贴本</h1>
+          <p>剪贴板文本本地收藏，随手粘贴、一键复制</p>
+        </div>
+        <span class="badge" id="itemCount">0 条片段</span>
+      </header>
+
+      <section class="card composer">
+        <div class="card-head">
+          <h2>新增片段</h2>
+          <span class="hint" id="inputMeta">0 字符</span>
+        </div>
+        <textarea
+          id="inputArea"
+          spellcheck="false"
+          placeholder="输入文本，或点击「粘贴剪贴板」收起当前剪贴板内容…"
+        ></textarea>
+        <div class="composer-actions">
+          <button class="button primary" id="pasteButton" type="button">粘贴剪贴板</button>
+          <button class="button" id="saveButton" type="button">
+            保存片段 <kbd>Ctrl</kbd><kbd>Enter</kbd>
+          </button>
+          <button class="mini" id="clearInputButton" type="button">清空输入</button>
+        </div>
+      </section>
+
+      <section class="card list-card">
+        <div class="card-head list-head">
+          <h2>我的片段</h2>
+          <div class="filter">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜索片段内容"
+              aria-label="搜索片段内容"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="mini" id="pinFilterButton" type="button" aria-pressed="false">仅看置顶</button>
+          </div>
+        </div>
+        <div class="list" id="list"></div>
+      </section>
+
+      <footer class="foot">数据只保存在本机插件目录中；点击片段文本可展开或收起。</footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/main.js"></script>
+  </body>
+</html>

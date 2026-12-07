@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>粘贴本 · 选择片段</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="head">
+        <div class="logo">📋</div>
+        <div class="head-text">
+          <h1>粘贴本</h1>
+          <p>选择片段后按 Ctrl+V 粘贴</p>
+        </div>
+        <span class="count" id="count"></span>
+      </header>
+
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="搜索片段内容…"
+        aria-label="搜索片段内容"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <div class="list" id="list"></div>
+
+      <footer class="foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>Enter</kbd> 复制</span>
+        <span><kbd>Esc</kbd> 关闭</span>
+      </footer>
+    </div>
+    <script src="js/main.js"></script>
+  </body>
+</html>

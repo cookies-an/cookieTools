@@ -42,6 +42,8 @@ contextBridge.exposeInMainWorld('cookieTools', {
   setPluginEnabled: (pluginId, enabled) => invoke('launcher:set-plugin-enabled', pluginId, enabled),
   openPath: (kind) => invoke('launcher:open-path', kind),
   setHotkey: (accelerator) => invoke('launcher:set-hotkey', accelerator),
+  setPastebookHotkey: (accelerator) => invoke('launcher:set-pastebook-hotkey', accelerator),
+  setPastebookPasteHotkey: (accelerator) => invoke('launcher:set-pastebook-paste-hotkey', accelerator),
   setAutoLaunch: (enabled) => invoke('launcher:set-auto-launch', enabled),
   reload: () => invoke('launcher:reload'),
   quit: () => invoke('launcher:quit'),

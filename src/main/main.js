@@ -51,12 +51,25 @@ async function bootstrap() {
 
   windows.createLauncher();
   windows.startAppIndex();
+  const autoLaunchResult = windows.syncAutoLaunch();
+  if (!autoLaunchResult.ok) {
+    console.warn(`[autoLaunch] ${autoLaunchResult.error}`);
+    setTimeout(() => windows.toast('info', autoLaunchResult.error), 1200);
+  }
   const tray = createTray({ windows, config, plugins });
 
   const hotkeys = new HotkeyManager();
   const hotkeyResult = windows.registerInitialHotkey(hotkeys);
   if (!hotkeyResult.ok) {
     console.warn(`[hotkey] 快捷键注册失败: ${hotkeyResult.error}`);
+  }
+  const pastebookHotkeyResult = windows.registerPastebookHotkey();
+  if (!pastebookHotkeyResult.ok) {
+    console.warn(`[hotkey] 粘贴本快捷键注册失败: ${pastebookHotkeyResult.error}`);
+  }
+  const pastebookPasteResult = windows.registerPastebookPasteHotkey();
+  if (!pastebookPasteResult.ok) {
+    console.warn(`[hotkey] 快捷粘贴快捷键注册失败: ${pastebookPasteResult.error}`);
   }
   windows.onHotkeyChanged = () => tray.refresh();
   tray.refresh();
@@ -65,10 +78,16 @@ async function bootstrap() {
   global.__cookieTools = context;
 
   windows.showLauncher();
-  if (windows.hotkeyError) {
-    setTimeout(() => windows.toast('info', windows.hotkeyError), 900);
+  const hotkeyWarnings = [
+    windows.hotkeyError,
+    windows.pastebookHotkeyError,
+    windows.pastebookPasteHotkeyError,
+  ].filter(Boolean);
+  if (hotkeyWarnings.length) {
+    const warning = hotkeyWarnings.join('；');
+    setTimeout(() => windows.toast('info', warning), 900);
     if (Notification.isSupported()) {
-      new Notification({ title: '全局快捷键提示', body: windows.hotkeyError }).show();
+      new Notification({ title: '全局快捷键提示', body: warning }).show();
     }
   }
   if (config.get('firstRun')) {

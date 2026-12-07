@@ -1,0 +1,31 @@
+{
+  "id": "pastebook",
+  "pluginName": "粘贴本",
+  "description": "把剪贴板文本收进本地粘贴本：支持多条片段、搜索、置顶、编辑与一键复制",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "📋",
+  "main": "index.html",
+  "window": {
+    "width": 920,
+    "height": 680
+  },
+  "features": [
+    {
+      "code": "pastebook",
+      "explain": "粘贴本：保存并管理多条复制粘贴的文本",
+      "cmds": [
+        "粘贴本",
+        "剪贴板",
+        "文本片段",
+        "速贴",
+        "pastebook",
+        "clipboard",
+        "snippet",
+        "zantieben",
+        "jianqieban"
+      ]
+    }
+  ],
+  "keywords": ["剪切板", "剪贴板", "粘贴", "文本", "片段", "收藏", "记录"]
+}

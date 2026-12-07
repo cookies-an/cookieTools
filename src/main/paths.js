@@ -24,6 +24,8 @@ function getPaths() {
     pluginPreload: path.join(appRoot, 'src', 'preload', 'plugin.js'),
     pluginShellHtml: path.join(appRoot, 'src', 'renderer', 'plugin-shell', 'index.html'),
     pluginShellPreload: path.join(appRoot, 'src', 'preload', 'plugin-shell.js'),
+    pastebookPickerHtml: path.join(appRoot, 'src', 'renderer', 'pastebook-picker', 'index.html'),
+    pastebookPickerPreload: path.join(appRoot, 'src', 'preload', 'pastebook-picker.js'),
   };
   return cached;
 }

@@ -662,6 +662,13 @@ kbd {
   color: var(--muted-dim);
 }
 
+.setting-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 .value-button {
   flex: none;
   height: 30px;

@@ -15,7 +15,7 @@
     "smoke": "electron . --smoke --disable-gpu",
     "icons": "node scripts/generate-icons.js",
     "dist": "npm run dist:win",
-    "dist:win": "electron-builder --win --x64",
+    "dist:win": "node scripts/build-win.js",
     "dist:mac": "electron-builder --mac --x64 --arm64",
     "dist:mac:x64": "electron-builder --mac --x64",
     "dist:mac:arm64": "electron-builder --mac --arm64"

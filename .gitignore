@@ -8,7 +8,8 @@ out/
 coverage/
 
 # Local development scripts (not shipped, not versioned)
-scripts/
+scripts/*
+!scripts/build-win.js
 
 # IDE / editor
 .idea/

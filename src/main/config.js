@@ -2,10 +2,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { DEFAULT_HOTKEY } = require('./constants');
+const { DEFAULT_HOTKEY, DEFAULT_PASTEBOOK_HOTKEY, DEFAULT_PASTEBOOK_PASTE_HOTKEY } = require('./constants');
 
 const DEFAULTS = {
   hotkey: DEFAULT_HOTKEY,
+  pastebookHotkey: DEFAULT_PASTEBOOK_HOTKEY,
+  pastebookPasteHotkey: DEFAULT_PASTEBOOK_PASTE_HOTKEY,
   autoLaunch: false,
   disabledPlugins: [],
   recents: [],
@@ -33,6 +35,9 @@ class Config {
           ? raw.recents.filter((v) => typeof v === 'string').slice(0, 12)
           : [],
       };
+      if (this.data.pastebookHotkey === 'Control+Shift+Alt+V') {
+        this.data.pastebookHotkey = DEFAULT_PASTEBOOK_HOTKEY;
+      }
     } catch {
       this.data = { ...DEFAULTS, disabledPlugins: [], recents: [] };
     }

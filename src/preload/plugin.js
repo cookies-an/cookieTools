@@ -31,6 +31,7 @@ async function invoke(channel, ...args) {
 
 const enterListeners = new Set();
 const exitListeners = new Set();
+const pastebookChangeListeners = new Set();
 const watchCallbacks = new Map();
 let latestAction = null;
 let exitRequested = false;
@@ -82,6 +83,16 @@ ipcRenderer.on('ct:enter', (_event, action) => {
   }
 });
 
+ipcRenderer.on('ct:pastebook-changed', () => {
+  for (const callback of pastebookChangeListeners) {
+    try {
+      callback();
+    } catch (err) {
+      console.error('[CookieTools] onPastebookChanged 回调异常:', err);
+    }
+  }
+});
+
 function onEnter(callback) {
   if (typeof callback !== 'function') return () => {};
   enterListeners.add(callback);
@@ -99,6 +110,12 @@ function onExit(callback) {
   if (typeof callback !== 'function') return () => {};
   exitListeners.add(callback);
   return () => exitListeners.delete(callback);
+}
+
+function onPastebookChanged(callback) {
+  if (typeof callback !== 'function') return () => {};
+  pastebookChangeListeners.add(callback);
+  return () => pastebookChangeListeners.delete(callback);
 }
 
 function notify(input) {
@@ -213,6 +230,7 @@ const api = {
 
   onEnter,
   onExit,
+  onPastebookChanged,
   getEnterAction: () => latestAction,
   isDev: process.argv.includes('--dev'),
 };

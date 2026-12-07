@@ -21,6 +21,12 @@ const refs = {
   settingsClose: document.getElementById('settingsClose'),
   hotkeyButton: document.getElementById('hotkeyButton'),
   hotkeyNote: document.getElementById('hotkeyNote'),
+  pastebookHotkeyButton: document.getElementById('pastebookHotkeyButton'),
+  pastebookHotkeyNote: document.getElementById('pastebookHotkeyNote'),
+  pastebookHotkeyOff: document.getElementById('pastebookHotkeyOff'),
+  pastebookPasteHotkeyButton: document.getElementById('pastebookPasteHotkeyButton'),
+  pastebookPasteHotkeyNote: document.getElementById('pastebookPasteHotkeyNote'),
+  pastebookPasteHotkeyOff: document.getElementById('pastebookPasteHotkeyOff'),
   autoLaunchInput: document.getElementById('autoLaunchInput'),
   autoLaunchNote: document.getElementById('autoLaunchNote'),
   pluginsPath: document.getElementById('pluginsPath'),
@@ -58,6 +64,8 @@ let previewOpen = false;
 let previewEntry = null;
 let settingsOpen = false;
 let recordingHotkey = false;
+let recordingPastebookHotkey = false;
+let recordingPastebookPasteHotkey = false;
 let toastTimer = 0;
 let dragDepth = 0;
 let refreshing = null;
@@ -1003,10 +1011,42 @@ function renderSettings() {
   refs.hotkeyButton.classList.toggle('recording', recordingHotkey);
   refs.hotkeyNote.textContent = state.hotkeyError || '点击后按下新的组合键';
   refs.hotkeyNote.style.color = state.hotkeyError ? 'var(--danger)' : '';
-  refs.autoLaunchInput.checked = !!state.autoLaunch;
-  refs.autoLaunchNote.textContent = state.isPackaged
-    ? '开机后自动启动 CookieTools'
-    : '开发模式下仅记录设置，打包安装后生效';
+  refs.pastebookHotkeyButton.textContent = recordingPastebookHotkey
+    ? '请按下组合键…'
+    : state.pastebookHotkey || '未设置';
+  refs.pastebookHotkeyButton.classList.toggle('recording', recordingPastebookHotkey);
+  refs.pastebookHotkeyNote.textContent =
+    state.pastebookHotkeyError ||
+    (state.pastebookHotkey
+      ? '按下即把剪贴板文本存入粘贴本'
+      : state.pastebookAvailable
+        ? '已关闭，点击右侧按钮可重新设置'
+        : '粘贴本插件不可用');
+  refs.pastebookHotkeyNote.style.color = state.pastebookHotkeyError ? 'var(--danger)' : '';
+  refs.pastebookPasteHotkeyButton.textContent = recordingPastebookPasteHotkey
+    ? '请按下组合键…'
+    : state.pastebookPasteHotkey || '未设置';
+  refs.pastebookPasteHotkeyButton.classList.toggle('recording', recordingPastebookPasteHotkey);
+  refs.pastebookPasteHotkeyNote.textContent =
+    state.pastebookPasteHotkeyError ||
+    (state.pastebookPasteHotkey
+      ? '打开片段选择弹窗，选中后按 Ctrl+V 粘贴'
+      : state.pastebookAvailable
+        ? '已关闭，点击右侧按钮可重新设置'
+        : '粘贴本插件不可用');
+  refs.pastebookPasteHotkeyNote.style.color = state.pastebookPasteHotkeyError ? 'var(--danger)' : '';
+  const autoLaunchWanted = !!state.autoLaunch;
+  refs.autoLaunchInput.checked = autoLaunchWanted;
+  if (!state.isPackaged) {
+    refs.autoLaunchNote.textContent = '开发模式下仅记录设置，运行安装包后生效';
+    refs.autoLaunchNote.style.color = '';
+  } else if (state.autoLaunchActual !== autoLaunchWanted) {
+    refs.autoLaunchNote.textContent = '系统启动项与设置不一致，请关闭后重新开启';
+    refs.autoLaunchNote.style.color = 'var(--danger)';
+  } else {
+    refs.autoLaunchNote.textContent = autoLaunchWanted ? '开机后自动启动 CookieTools' : '当前已关闭开机自启';
+    refs.autoLaunchNote.style.color = '';
+  }
   const everything = state.everything || {};
   refs.everythingPath.textContent = everything.available
     ? `已找到：${everything.path}`
@@ -1105,16 +1145,20 @@ function createMiniButton(action, label, extraClass = '') {
 
 /* ---------------------------------------------------------------- 快捷键录制 */
 
-function startHotkeyRecording() {
-  if (recordingHotkey) return;
-  recordingHotkey = true;
+function startHotkeyRecording(target) {
+  stopHotkeyRecording();
+  if (target === 'pastebook') recordingPastebookHotkey = true;
+  else if (target === 'pastebook-paste') recordingPastebookPasteHotkey = true;
+  else recordingHotkey = true;
   renderSettings();
   window.addEventListener('keydown', handleHotkeyCapture, true);
 }
 
 function stopHotkeyRecording() {
-  if (!recordingHotkey) return;
+  if (!recordingHotkey && !recordingPastebookHotkey && !recordingPastebookPasteHotkey) return;
   recordingHotkey = false;
+  recordingPastebookHotkey = false;
+  recordingPastebookPasteHotkey = false;
   window.removeEventListener('keydown', handleHotkeyCapture, true);
 }
 
@@ -1171,14 +1215,28 @@ function handleHotkeyCapture(event) {
   parts.push(key);
   const accelerator = parts.join('+');
 
+  const target = recordingPastebookPasteHotkey
+    ? 'pastebook-paste'
+    : recordingPastebookHotkey
+      ? 'pastebook'
+      : 'launcher';
   stopHotkeyRecording();
-  api
-    .setHotkey(accelerator)
+  const requests = {
+    launcher: () => api.setHotkey(accelerator),
+    pastebook: () => api.setPastebookHotkey(accelerator),
+    'pastebook-paste': () => api.setPastebookPasteHotkey(accelerator),
+  };
+  const messages = {
+    launcher: '全局快捷键已更新为',
+    pastebook: '粘贴本快速收录已设为',
+    'pastebook-paste': '粘贴本快捷粘贴已设为',
+  };
+  requests[target]()
     .then(async (result) => {
       if (!result.ok) {
         showToast('error', result.error || '快捷键设置失败');
       } else {
-        showToast('success', `全局快捷键已更新为 ${result.accelerator}`);
+        showToast('success', `${messages[target]} ${result.accelerator}`);
       }
       await refreshState();
     })
@@ -1320,8 +1378,46 @@ function bindEvents() {
       stopHotkeyRecording();
       renderSettings();
     } else {
-      startHotkeyRecording();
+      startHotkeyRecording('launcher');
     }
+  });
+  refs.pastebookHotkeyButton.addEventListener('click', () => {
+    if (recordingPastebookHotkey) {
+      stopHotkeyRecording();
+      renderSettings();
+    } else {
+      startHotkeyRecording('pastebook');
+    }
+  });
+  refs.pastebookHotkeyOff.addEventListener('click', async () => {
+    stopHotkeyRecording();
+    try {
+      const result = await api.setPastebookHotkey('');
+      if (!result.ok) showToast('error', result.error || '关闭失败');
+      else showToast('info', '已关闭粘贴本快速收录');
+    } catch (err) {
+      showToast('error', err.message || '关闭失败');
+    }
+    await refreshState();
+  });
+  refs.pastebookPasteHotkeyButton.addEventListener('click', () => {
+    if (recordingPastebookPasteHotkey) {
+      stopHotkeyRecording();
+      renderSettings();
+    } else {
+      startHotkeyRecording('pastebook-paste');
+    }
+  });
+  refs.pastebookPasteHotkeyOff.addEventListener('click', async () => {
+    stopHotkeyRecording();
+    try {
+      const result = await api.setPastebookPasteHotkey('');
+      if (!result.ok) showToast('error', result.error || '关闭失败');
+      else showToast('info', '已关闭粘贴本快捷粘贴');
+    } catch (err) {
+      showToast('error', err.message || '关闭失败');
+    }
+    await refreshState();
   });
 
   refs.autoLaunchInput.addEventListener('change', async () => {
