@@ -427,7 +427,7 @@ release/CookieTools-<version>-windows-x64.exe
 - 未配置代码签名证书时不会签名，Windows SmartScreen 可能提示未知发布者。
 - 正式分发可设置 `CSC_LINK`（PFX 路径或 base64）与 `CSC_KEY_PASSWORD`，electron-builder 会自动签名。
 - 若上次打包的 `release/` 被占用，先删除该目录再重试。
-- 在 IDE 内置终端打包若报 `UNKNOWN: unknown error, open ...exe` 或 `[safe-delete] 操作失败`，通常是 IDE 注入的 `NODE_OPTIONS` shim 或文件瞬时占用干扰了 electron-builder。`dist:win` 已通过 `scripts/build-win.js` 自动清除该变量，并在检测到 exe 瞬时锁定时自动重试；exe 会正常写入 `assets/icon.png` 图标（不要设置 `win.signAndEditExecutable: false`，否则 exe 会退回 Electron 默认图标）。若仍失败，删除 `release/` 后再试。
+- 在 IDE 内置终端打包若报 `UNKNOWN: unknown error, open ...exe` 或 `[safe-delete] 操作失败`，通常是 IDE 注入的 `NODE_OPTIONS` shim 或文件瞬时占用干扰了 electron-builder。`dist:win` 已通过 `scripts/build-win.js` 自动清除该变量并重试，打包完成后再用 `resedit` 将 `assets/icon.png` 写入 exe 图标（因此 `electron-builder.yml` 需保留 `win.signAndEditExecutable: false`；直接执行 `electron-builder --win` 会跳过图标写入，exe 退回 Electron 默认图标）。若仍失败，删除 `release/` 后再试。
 
 ### macOS dmg（Intel 与 Apple Silicon）
 

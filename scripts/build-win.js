@@ -1,7 +1,9 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { Data, NtExecutable, NtExecutableResource, Resource } = require('resedit');
 
 const root = path.join(__dirname, '..');
 const env = { ...process.env };
@@ -13,36 +15,88 @@ const binary = path.join(
   '.bin',
   process.platform === 'win32' ? 'electron-builder.cmd' : 'electron-builder',
 );
+const exePath = path.join(root, 'release', 'win-unpacked', 'CookieTools.exe');
+const icoPath = path.join(root, 'release', '.icon-ico', 'icon.ico');
+const pkg = require(path.join(root, 'package.json'));
 
-// IDE/杀毒软件可能瞬时锁定刚解压的 exe，导致写入图标资源失败；偶发时自动重试。
-const maxAttempts = 3;
 const transientLock = /(EPERM|EBUSY|EACCES|being used by another process|unknown error, open|safe-delete|rcedit)/i;
 
 function sleep(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-  const result = spawnSync(binary, ['--win', '--x64'], {
-    cwd: root,
-    env,
-    stdio: ['inherit', 'pipe', 'pipe'],
-    encoding: 'utf8',
-    shell: process.platform === 'win32',
-  });
+function buildWithRetry() {
+  const maxAttempts = 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const result = spawnSync(binary, ['--win', '--x64'], {
+      cwd: root,
+      env,
+      stdio: ['inherit', 'pipe', 'pipe'],
+      encoding: 'utf8',
+      shell: process.platform === 'win32',
+    });
 
-  if (result.stdout) process.stdout.write(result.stdout);
-  if (result.stderr) process.stderr.write(result.stderr);
+    if (result.stdout) process.stdout.write(result.stdout);
+    if (result.stderr) process.stderr.write(result.stderr);
 
-  if (!result.error && result.status === 0) process.exit(0);
+    if (!result.error && result.status === 0) return;
 
-  const detail = `${result.stdout || ''}\n${result.stderr || ''}\n${result.error || ''}`;
-  if (attempt < maxAttempts && transientLock.test(detail)) {
-    console.warn(`[dist:win] 检测到 exe 文件瞬时占用，1.5 秒后重试（第 ${attempt + 1} 次尝试）…`);
-    sleep(1500);
-    continue;
+    const detail = `${result.stdout || ''}\n${result.stderr || ''}\n${result.error || ''}`;
+    if (attempt < maxAttempts && transientLock.test(detail)) {
+      console.warn(`[dist:win] 检测到 exe 文件瞬时占用，3 秒后重试（第 ${attempt + 1} 次尝试）…`);
+      sleep(3000);
+      continue;
+    }
+
+    if (result.error) throw result.error;
+    process.exit(result.status ?? 1);
   }
-
-  if (result.error) console.error(result.error);
-  process.exit(result.status ?? 1);
 }
+
+function applyIconWithRetry() {
+  if (!fs.existsSync(exePath)) throw new Error(`未找到 ${exePath}`);
+  if (!fs.existsSync(icoPath)) throw new Error(`未找到图标文件 ${icoPath}`);
+
+  const iconFile = Data.IconFile.from(fs.readFileSync(icoPath));
+  const version = String(pkg.version || '0.0.0');
+  const maxAttempts = 10;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const executable = NtExecutable.from(fs.readFileSync(exePath));
+      const res = NtExecutableResource.from(executable);
+      const viList = Resource.VersionInfo.fromEntries(res.entries);
+      const vi = viList.length > 0 ? viList[0] : Resource.VersionInfo.createEmpty();
+      const languages = vi.getAllLanguagesForStringValues();
+      const lang = languages.length > 0 ? languages[0] : { lang: 0x0409, codepage: 1200 };
+
+      vi.setStringValues(lang, {
+        CompanyName: pkg.author || pkg.productName,
+        FileDescription: pkg.description || pkg.productName,
+        ProductName: pkg.productName || pkg.name,
+      });
+      vi.setFileVersion(version);
+      vi.setProductVersion(version);
+      vi.setStringValues(lang, { FileVersion: version });
+      vi.outputToResourceEntries(res.entries);
+
+      Resource.IconGroupEntry.replaceIconsForResource(
+        res.entries,
+        1,
+        lang.lang,
+        iconFile.icons.map((icon) => icon.data),
+      );
+      res.outputResource(executable);
+      fs.writeFileSync(exePath, Buffer.from(executable.generate()));
+      console.log(`[dist:win] 已写入应用图标：${path.relative(root, exePath)}`);
+      return;
+    } catch (err) {
+      if (attempt === maxAttempts) throw err;
+      console.warn(`[dist:win] 写入 exe 图标失败（第 ${attempt} 次），2 秒后重试：${err.message}`);
+      sleep(2000);
+    }
+  }
+}
+
+buildWithRetry();
+applyIconWithRetry();

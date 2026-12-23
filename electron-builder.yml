@@ -23,6 +23,8 @@ win:
       arch:
         - x64
   icon: assets/icon.png
+  # exe 图标由 scripts/build-win.js 在打包后用 resedit 写入并重试，避免杀毒软件瞬时锁定导致打包失败。
+  signAndEditExecutable: false
   artifactName: ${productName}-${version}-windows-${arch}.${ext}
 
 nsis:
