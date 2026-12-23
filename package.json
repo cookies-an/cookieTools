@@ -7,6 +7,22 @@
   "author": "CookieTools",
   "license": "MIT",
   "private": true,
+  "homepage": "https://github.com/cookies-an/cookieTools#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cookies-an/cookieTools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cookies-an/cookieTools/issues"
+  },
+  "keywords": [
+    "electron",
+    "desktop-launcher",
+    "plugin-system",
+    "json",
+    "jsonl",
+    "productivity"
+  ],
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",

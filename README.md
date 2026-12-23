@@ -1,6 +1,12 @@
 # CookieTools
 
+[![Release](https://img.shields.io/github/v/release/cookies-an/cookieTools?label=release)](https://github.com/cookies-an/cookieTools/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ffb86c)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-6c91ff)](https://github.com/cookies-an/cookieTools/releases/latest)
+
 一个本地桌面启动器：按下快捷键唤起搜索框，搜索插件与功能，回车即可运行插件。插件就是一个本地网页，通过 `window.ct` 调用剪贴板、通知、本地文件与持久化存储等桌面能力。
+
+[下载最新版安装包](https://github.com/cookies-an/cookieTools/releases/latest) · [使用说明](#使用) · [插件开发](#插件开发)
 
 技术栈：Electron（主进程 + 沙箱渲染进程）+ 原生 HTML / CSS / JavaScript，无前端框架。
 
@@ -43,7 +49,7 @@
 
 ### 使用安装包
 
-运行 `release/CookieTools-<version>-windows-x64.exe` 安装并启动。文件搜索需要先按「Everything 文件搜索」一节准备 Everything 与 `es.exe`。
+从 [Releases](https://github.com/cookies-an/cookieTools/releases/latest) 下载 `CookieTools-<version>-windows-x64.exe` 安装并启动（本地打包产物在 `release/`）。文件搜索需要先按「Everything 文件搜索」一节准备 Everything 与 `es.exe`。
 
 ### 源码开发
 
