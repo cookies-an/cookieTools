@@ -28,7 +28,7 @@ function sleep(ms) {
 function buildWithRetry() {
   const maxAttempts = 4;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const result = spawnSync(binary, ['--win', '--x64'], {
+    const result = spawnSync(binary, ['--win', '--x64', '--publish', 'never'], {
       cwd: root,
       env,
       stdio: ['inherit', 'pipe', 'pipe'],
@@ -105,7 +105,7 @@ try {
   const detail = err && (err.stack || err.message) ? err.stack || err.message : String(err);
   console.error(`[dist:win] 构建失败：\n${detail}`);
   if (process.env.GITHUB_ACTIONS) {
-    console.error(`::error::dist:win 构建失败：${detail.replace(/\r?\n/g, ' ').slice(0, 700)}`);
+    console.error(`::error::dist:win 构建失败：${detail.replace(/\r?\n/g, ' ').slice(-700)}`);
     if (process.env.GITHUB_STEP_SUMMARY) {
       fs.appendFileSync(
         process.env.GITHUB_STEP_SUMMARY,
