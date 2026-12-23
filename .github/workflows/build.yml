@@ -74,26 +74,3 @@ jobs:
             echo "::error::发布 Release 失败：$(echo "$out" | tr '\n' ' ' | cut -c1-700)"
             exit "$code"
           fi
-
-  about:
-    name: Update repository topics
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Set topics
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          TOPICS: electron,desktop-launcher,plugin-system,productivity,json,jsonl,javascript,windows,launcher
-        run: |
-          set -e
-          args=()
-          IFS=',' read -ra list <<< "$TOPICS"
-          for topic in "${list[@]}"; do args+=(-f "topics[]=$topic"); done
-          out=$(gh api -X PUT "repos/$REPO/topics" "${args[@]}" 2>&1) || {
-            echo "::error::更新仓库 Topics 失败：$(echo "$out" | tr '\n' ' ' | cut -c1-700)"
-            exit 1
-          }
-          echo "Repository topics updated"
