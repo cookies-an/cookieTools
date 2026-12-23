@@ -49,7 +49,7 @@ function buildWithRetry() {
     }
 
     if (result.error) throw result.error;
-    process.exit(result.status ?? 1);
+    throw new Error(detail.trim().slice(-4000) || `electron-builder 退出码 ${result.status}`);
   }
 }
 
@@ -98,5 +98,20 @@ function applyIconWithRetry() {
   }
 }
 
-buildWithRetry();
-applyIconWithRetry();
+try {
+  buildWithRetry();
+  applyIconWithRetry();
+} catch (err) {
+  const detail = err && (err.stack || err.message) ? err.stack || err.message : String(err);
+  console.error(`[dist:win] 构建失败：\n${detail}`);
+  if (process.env.GITHUB_ACTIONS) {
+    console.error(`::error::dist:win 构建失败：${detail.replace(/\r?\n/g, ' ').slice(0, 700)}`);
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      fs.appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        `### dist:win 构建失败\n\n\`\`\`\n${detail.slice(0, 4000)}\n\`\`\`\n`,
+      );
+    }
+  }
+  process.exit(1);
+}
