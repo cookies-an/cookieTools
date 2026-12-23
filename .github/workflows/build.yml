@@ -61,8 +61,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
+          set +e
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
+            out=$(gh release upload "$TAG" dist/* --clobber 2>&1)
           else
-            gh release create "$TAG" --verify-tag --title "CookieTools $TAG" --generate-notes dist/*
+            out=$(gh release create "$TAG" --verify-tag --title "CookieTools $TAG" --generate-notes dist/* 2>&1)
+          fi
+          code=$?
+          echo "$out"
+          if [ "$code" -ne 0 ]; then
+            echo "::error::发布 Release 失败：$(echo "$out" | tr '\n' ' ' | cut -c1-700)"
+            exit "$code"
           fi
