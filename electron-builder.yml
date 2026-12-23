@@ -23,8 +23,6 @@ win:
       arch:
         - x64
   icon: assets/icon.png
-  # IDE/杀毒软件可能瞬时锁定新解压的 exe，跳过资源编辑以避免打包失败。
-  signAndEditExecutable: false
   artifactName: ${productName}-${version}-windows-${arch}.${ext}
 
 nsis:

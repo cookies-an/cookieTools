@@ -119,7 +119,7 @@ my-plugin/
 内置插件位于项目的 `plugins/` 目录，可参考：
 
 - `plugins/timestamp`：时间戳转换
-- `plugins/json-tool`：JSON 格式化 / 压缩 / 校验，并支持在结果中搜索键值
+- `plugins/json-tool`：JSON / JSONL（每行一个 JSON）格式化、压缩与校验，支持打开文件或粘贴剪贴板，并可在结果中搜索键值
 - `plugins/calculator`：表达式计算器，支持智能识别
 - `plugins/memo`：Markdown 备忘录，插件内导入 / 导出，使用本地文档数据库与自动保存
 - `plugins/pastebook`：粘贴本，片段分为备注与正文，支持分类、搜索、置顶、编辑与一键复制
@@ -422,12 +422,12 @@ npm run dist:win
 release/CookieTools-<version>-windows-x64.exe
 ```
 
-这是 NSIS 安装包；`npm run dist` 等价于 `dist:win`。`release/` 已加入 `.gitignore`，不要提交安装包；发布到 GitHub 时请作为 Release 附件上传。
+这是 NSIS 安装包；`npm run dist` 等价于 `dist:win`。`release/` 已加入 `.gitignore`，不要提交安装包。推送 `v*` 标签（如 `git tag v0.1.0 && git push origin v0.1.0`）时，GitHub Actions 会自动构建并把安装包作为 Release 附件发布；也可在 Actions 页面手动触发构建并下载产物。
 
 - 未配置代码签名证书时不会签名，Windows SmartScreen 可能提示未知发布者。
 - 正式分发可设置 `CSC_LINK`（PFX 路径或 base64）与 `CSC_KEY_PASSWORD`，electron-builder 会自动签名。
 - 若上次打包的 `release/` 被占用，先删除该目录再重试。
-- 在 IDE 内置终端打包若报 `UNKNOWN: unknown error, open ...exe` 或 `[safe-delete] 操作失败`，通常是 IDE 注入的 `NODE_OPTIONS` shim 或文件瞬时占用干扰了 electron-builder。`dist:win` 已通过 `scripts/build-win.js` 自动清除该变量，`electron-builder.yml` 也设置了 `win.signAndEditExecutable: false` 跳过 exe 资源编辑。此时 exe 使用 Electron 默认图标，安装包图标不受影响；若仍失败，删除 `release/` 后再试。
+- 在 IDE 内置终端打包若报 `UNKNOWN: unknown error, open ...exe` 或 `[safe-delete] 操作失败`，通常是 IDE 注入的 `NODE_OPTIONS` shim 或文件瞬时占用干扰了 electron-builder。`dist:win` 已通过 `scripts/build-win.js` 自动清除该变量，并在检测到 exe 瞬时锁定时自动重试；exe 会正常写入 `assets/icon.png` 图标（不要设置 `win.signAndEditExecutable: false`，否则 exe 会退回 Electron 默认图标）。若仍失败，删除 `release/` 后再试。
 
 ### macOS dmg（Intel 与 Apple Silicon）
 

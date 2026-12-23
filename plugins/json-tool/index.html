@@ -15,9 +15,12 @@
         <div class="logo">{ }</div>
         <div class="hero-text">
           <h1>JSON 工具</h1>
-          <p>格式化、压缩与校验，全程离线处理</p>
+          <p>格式化、压缩与校验 JSON / JSONL，全程离线处理</p>
         </div>
-        <button class="button ghost" id="pasteButton">粘贴剪贴板</button>
+        <div class="hero-actions">
+          <button class="button ghost" id="openButton">打开文件</button>
+          <button class="button ghost" id="pasteButton">粘贴剪贴板</button>
+        </div>
       </header>
 
       <div class="toolbar">
@@ -50,7 +53,11 @@
             <span>输入</span>
             <span class="pane-meta" id="inputMeta">0 字符</span>
           </div>
-          <textarea id="inputArea" spellcheck="false" placeholder='{ "hello": "CookieTools" }'></textarea>
+          <textarea
+            id="inputArea"
+            spellcheck="false"
+            placeholder='{ "hello": "CookieTools" } 或每行一个 JSON：&#10;{"hello": "JSONL"}'
+          ></textarea>
         </section>
 
         <section class="pane">

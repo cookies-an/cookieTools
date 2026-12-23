@@ -44,7 +44,9 @@ function describe(value) {
 }
 
 function updateInputMeta() {
-  inputMeta.textContent = `${inputArea.value.length} 字符`;
+  const value = inputArea.value;
+  const lines = value ? value.split(/\r?\n/).length : 0;
+  inputMeta.textContent = lines > 1 ? `${lines} 行 · ${value.length} 字符` : `${value.length} 字符`;
 }
 
 function updateOutputMeta(text) {
@@ -60,9 +62,34 @@ function showToast(message) {
 
 function parse(text) {
   try {
-    return { ok: true, data: JSON.parse(text) };
-  } catch (err) {
-    return { ok: false, error: err.message };
+    return { ok: true, format: 'json', data: JSON.parse(text) };
+  } catch (jsonError) {
+    const lines = text.split(/\r?\n/);
+    const records = [];
+    let firstError = null;
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      try {
+        records.push(JSON.parse(line));
+      } catch (err) {
+        if (!firstError) firstError = { line: i + 1, error: err.message };
+      }
+    }
+
+    // 至少两行可独立解析，才按 JSONL 处理，避免把缩进出错的普通 JSON 误判为 JSONL。
+    if (records.length >= 2) {
+      if (firstError) {
+        return {
+          ok: false,
+          format: 'jsonl',
+          error: `第 ${firstError.line} 行解析失败：${firstError.error}`,
+        };
+      }
+      return { ok: true, format: 'jsonl', data: records };
+    }
+    return { ok: false, format: 'json', error: jsonError.message };
   }
 }
 
@@ -162,22 +189,35 @@ function run(mode) {
 
   const result = parse(text);
   if (!result.ok) {
-    setStatus('JSON 解析失败', 'error');
+    const label = result.format === 'jsonl' ? 'JSONL' : 'JSON';
+    setStatus(`${label} 解析失败`, 'error');
     setOutput(`解析失败：\n${result.error}`, true);
     updateOutputMeta('');
     return;
   }
 
+  const isJsonl = result.format === 'jsonl';
+  const label = isJsonl ? 'JSONL' : 'JSON';
+  const summary = isJsonl ? `${result.data.length} 行记录` : describe(result.data);
+
   if (mode === 'validate') {
-    setStatus(`校验通过 · ${describe(result.data)} · ${formatSize(byteLength(text))}`, 'ok');
+    setStatus(`${label} 校验通过 · ${summary} · ${formatSize(byteLength(text))}`, 'ok');
     return;
   }
 
-  const formatted = mode === 'minify' ? JSON.stringify(result.data) : JSON.stringify(result.data, null, 2);
+  let formatted;
+  if (isJsonl) {
+    const itemSpace = mode === 'minify' ? undefined : 2;
+    formatted = result.data
+      .map((item) => JSON.stringify(item, null, itemSpace))
+      .join(mode === 'minify' ? '\n' : '\n\n');
+  } else {
+    formatted = mode === 'minify' ? JSON.stringify(result.data) : JSON.stringify(result.data, null, 2);
+  }
   setOutput(formatted);
   updateOutputMeta(formatted);
   setStatus(
-    `${mode === 'minify' ? '已压缩' : '已格式化'} · ${describe(result.data)} · ${formatSize(byteLength(formatted))}`,
+    `${mode === 'minify' ? '已压缩' : '已格式化'} ${label} · ${summary} · ${formatSize(byteLength(formatted))}`,
     'ok',
   );
 }
@@ -203,6 +243,34 @@ document.getElementById('copyButton').addEventListener('click', () => {
     return;
   }
   api.copyText(outputText).then(() => showToast('已复制输出内容'));
+});
+
+document.getElementById('openButton').addEventListener('click', () => {
+  let picked;
+  try {
+    picked = api.fs.openDialog({
+      title: '打开 JSON / JSONL 文件',
+      properties: ['openFile'],
+      filters: [
+        { name: 'JSON / JSONL', extensions: ['json', 'jsonl', 'ndjson', 'txt'] },
+        { name: '所有文件', extensions: ['*'] },
+      ],
+    });
+  } catch (err) {
+    showToast(`打开文件失败：${err.message || err}`);
+    return;
+  }
+  if (!picked || !picked.length) return;
+  try {
+    const content = api.fs.readTextFile(picked[0]).replace(/^\uFEFF/, '');
+    inputArea.value = content;
+    updateInputMeta();
+    run('format');
+    const name = picked[0].split(/[\\/]/).pop() || '文件';
+    showToast(`已打开 ${name}`);
+  } catch (err) {
+    showToast(`读取文件失败：${err.message || err}`);
+  }
 });
 
 document.getElementById('pasteButton').addEventListener('click', async () => {
@@ -263,13 +331,10 @@ document.addEventListener('keydown', (event) => {
 
 api.onEnter((action) => {
   const payload = String((action && action.payload) || '').trim();
-  if (!payload) return;
-  const result = parse(payload);
-  if (result.ok) {
-    inputArea.value = payload;
-    updateInputMeta();
-    run('format');
-  }
+  if (!payload || !parse(payload).ok) return;
+  inputArea.value = payload;
+  updateInputMeta();
+  run('format');
 });
 
 updateInputMeta();

@@ -1,8 +1,8 @@
 {
   "id": "json-tool",
   "pluginName": "JSON 工具",
-  "description": "格式化、压缩与校验 JSON",
-  "version": "1.0.0",
+  "description": "格式化、压缩与校验 JSON / JSONL",
+  "version": "1.1.0",
   "author": "CookieTools",
   "icon": "🧾",
   "main": "index.html",
@@ -13,10 +13,20 @@
   "features": [
     {
       "code": "format",
-      "explain": "格式化 / 校验 JSON",
-      "cmds": ["json", "json格式化", "格式化json", "json校验"],
-      "smart": ["json"]
+      "explain": "格式化 / 校验 JSON 与 JSONL",
+      "cmds": [
+        "json",
+        "json格式化",
+        "格式化json",
+        "json校验",
+        "jsonl",
+        "jsonl格式化",
+        "格式化jsonl",
+        "jsonl校验",
+        "ndjson"
+      ],
+      "smart": ["json", "jsonl"]
     }
   ],
-  "keywords": ["格式化", "校验", "压缩"]
+  "keywords": ["格式化", "校验", "压缩", "jsonl", "ndjson"]
 }
