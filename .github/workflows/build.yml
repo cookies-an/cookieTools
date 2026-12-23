@@ -76,26 +76,19 @@ jobs:
           fi
 
   about:
-    name: Update repository About
+    name: Update repository topics
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      administration: write
       contents: write
     steps:
-      - name: Set description, homepage and topics
+      - name: Set topics
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          DESCRIPTION: 本地桌面启动器：全局快捷键唤起，搜索应用、文件与插件；内置 JSON/JSONL 工具、粘贴本、备忘录与 XMind 阅读器，离线可扩展。
-          HOMEPAGE: https://github.com/cookies-an/cookieTools/releases/latest
           TOPICS: electron,desktop-launcher,plugin-system,productivity,json,jsonl,javascript,windows,launcher
         run: |
           set -e
-          out=$(gh api -X PATCH "repos/$REPO" -f description="$DESCRIPTION" -f homepage="$HOMEPAGE" 2>&1) || {
-            echo "::error::更新仓库描述失败：$(echo "$out" | tr '\n' ' ' | cut -c1-700)"
-            exit 1
-          }
           args=()
           IFS=',' read -ra list <<< "$TOPICS"
           for topic in "${list[@]}"; do args+=(-f "topics[]=$topic"); done
@@ -103,4 +96,4 @@ jobs:
             echo "::error::更新仓库 Topics 失败：$(echo "$out" | tr '\n' ' ' | cut -c1-700)"
             exit 1
           }
-          echo "Repository About updated"
+          echo "Repository topics updated"
