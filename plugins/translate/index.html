@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'"
+    />
+    <title>翻译</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">🌐</div>
+        <div class="hero-text">
+          <h1>翻译</h1>
+          <p>智能识别非简体中文，默认译为简体中文；支持自由选择免费翻译接口</p>
+        </div>
+        <div class="hero-actions">
+          <button class="button ghost" id="pasteButton">粘贴剪贴板</button>
+          <button class="button ghost" id="settingsButton">接口设置</button>
+        </div>
+      </header>
+
+      <section class="toolbar">
+        <label class="field">
+          <span>翻译源</span>
+          <select id="providerSelect" aria-label="选择翻译接口">
+            <option value="mymemory">MyMemory（免费免 Key）</option>
+            <option value="google">Google 免费端点（免 Key）</option>
+            <option value="libretranslate">LibreTranslate（开源自部署）</option>
+          </select>
+        </label>
+
+        <div class="lang-group">
+          <select id="sourceSelect" aria-label="源语言">
+            <option value="auto">自动检测</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="ru">Русский</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="ar">العربية</option>
+          </select>
+          <button class="button icon" id="swapButton" title="交换源语言与目标语言">⇄</button>
+          <select id="targetSelect" aria-label="目标语言">
+            <option value="zh-CN" selected>简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="ru">Русский</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+
+        <button class="button primary" id="translateButton">翻译 <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
+        <button class="button" id="clearButton">清空</button>
+        <label class="checkbox" title="粘贴文本或智能识别打开时自动翻译">
+          <input type="checkbox" id="autoPasteCheck" checked />
+          <span>粘贴即译</span>
+        </label>
+      </section>
+
+      <section class="settings hidden" id="settingsPanel">
+        <div class="settings-row">
+          <label>
+            <span>MyMemory 邮箱（可选，填任意邮箱可将每日免费额度提升至 50,000 字符）</span>
+            <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="off" />
+          </label>
+        </div>
+        <div class="settings-row">
+          <label>
+            <span>LibreTranslate 实例地址（开源自部署或公共实例）</span>
+            <input
+              id="libreUrlInput"
+              type="url"
+              placeholder="https://translate.example.com"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span>API Key（部分实例需要）</span>
+            <input id="libreKeyInput" type="password" placeholder="可选" autocomplete="off" />
+          </label>
+        </div>
+        <p class="settings-note">
+          译文通过所选在线接口获取，请勿翻译敏感内容；以上设置仅保存在本机插件数据中。
+        </p>
+      </section>
+
+      <div class="status" id="status">粘贴或输入文本后按 Ctrl+Enter 翻译</div>
+
+      <div class="editors">
+        <section class="pane">
+          <div class="pane-head">
+            <span>原文</span>
+            <span class="pane-meta" id="inputMeta">0 字符</span>
+          </div>
+          <textarea
+            id="inputArea"
+            spellcheck="false"
+            placeholder="粘贴英文、日文、繁体中文等任意非简体中文文本…"
+          ></textarea>
+        </section>
+
+        <section class="pane">
+          <div class="pane-head">
+            <span>译文</span>
+            <div class="pane-actions">
+              <span class="pane-meta" id="outputMeta"></span>
+              <button class="mini" id="copyButton">复制</button>
+            </div>
+          </div>
+          <textarea id="outputArea" readonly spellcheck="false" placeholder="翻译结果将显示在这里"></textarea>
+        </section>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/detect.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
