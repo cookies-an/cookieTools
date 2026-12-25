@@ -73,6 +73,7 @@ class WindowManager {
       alwaysOnTop: true,
       hasShadow: true,
       title: APP_NAME,
+      icon: fs.existsSync(this.paths.icon) ? this.paths.icon : undefined,
       webPreferences: {
         preload: this.paths.launcherPreload,
         sandbox: true,

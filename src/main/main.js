@@ -87,7 +87,7 @@ async function bootstrap() {
     const warning = hotkeyWarnings.join('；');
     setTimeout(() => windows.toast('info', warning), 900);
     if (Notification.isSupported()) {
-      new Notification({ title: '全局快捷键提示', body: warning }).show();
+      new Notification({ title: '全局快捷键提示', body: warning, icon: getPaths().icon }).show();
     }
   }
   if (config.get('firstRun')) {

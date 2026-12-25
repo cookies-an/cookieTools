@@ -177,7 +177,7 @@ function registerIpc({ windows, paths, store }) {
     const title = String(options.title || plugin.name || 'CookieTools').slice(0, 80);
     const body = String(options.body || '').slice(0, 500);
     if (!body) throw new Error('通知内容不能为空');
-    new Notification({ title, body, silent: !!options.silent }).show();
+    new Notification({ title, body, icon: paths.icon, silent: !!options.silent }).show();
     return true;
   });
 

@@ -1,6 +1,7 @@
 'use strict';
 
 const { clipboard, Notification } = require('electron');
+const { getPaths } = require('./paths');
 
 const PLUGIN_ID = 'pastebook';
 const PREFIX = 'snippet-';
@@ -25,7 +26,12 @@ function noteOf(text) {
 function notify(title, body) {
   if (!Notification.isSupported()) return;
   try {
-    new Notification({ title, body: String(body || '').slice(0, 200), silent: true }).show();
+    new Notification({
+      title,
+      body: String(body || '').slice(0, 200),
+      icon: getPaths().icon,
+      silent: true,
+    }).show();
   } catch {
     /* ignore */
   }

@@ -23,8 +23,9 @@ win:
       arch:
         - x64
   icon: assets/icon.png
-  # exe 图标由 scripts/build-win.js 在打包后用 resedit 写入并重试，避免杀毒软件瞬时锁定导致打包失败。
-  signAndEditExecutable: false
+  # 仅跳过代码签名；由 electron-builder 在打包 NSIS 之前写入 exe 图标与版本信息，
+  # 否则安装包内的 CookieTools.exe 会保留 Electron 默认图标。
+  signExecutable: false
   artifactName: ${productName}-${version}-windows-${arch}.${ext}
 
 nsis:
