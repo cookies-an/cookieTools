@@ -16,7 +16,7 @@ const binary = path.join(
   process.platform === 'win32' ? 'electron-builder.cmd' : 'electron-builder',
 );
 const exePath = path.join(root, 'release', 'win-unpacked', 'CookieTools.exe');
-const icoPath = path.join(root, 'release', '.icon-ico', 'icon.ico');
+const icoPath = path.join(root, 'assets', 'icon.ico');
 const pkg = require(path.join(root, 'package.json'));
 
 const transientLock = /(EPERM|EBUSY|EACCES|being used by another process|unknown error, open|safe-delete|rcedit)/i;
