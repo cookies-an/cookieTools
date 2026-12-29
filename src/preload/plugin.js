@@ -160,6 +160,11 @@ const api = {
   copyText: (text) => invoke('ct:clipboard-write', String(text ?? '')),
   showNotification: notify,
   openExternal: (url) => invoke('ct:open-external', String(url ?? '')),
+  quickweb: {
+    getLinks: () => invoke('ct:quickweb-links'),
+    saveLinks: (links) => invoke('ct:quickweb-save', links),
+    open: (link, param) => invoke('ct:quickweb-open', link, param),
+  },
   hideLauncher: () => invoke('ct:hide-launcher'),
 
   dbStorage: {

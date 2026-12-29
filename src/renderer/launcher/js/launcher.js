@@ -149,19 +149,31 @@ async function runSearch(value) {
 
   const apps = list.filter((item) => item.kind === 'app');
   const actions = list.filter((item) => item.kind === 'everything-action');
-  const pluginItems = list.filter((item) => item.kind !== 'app' && item.kind !== 'everything-action');
-  const filtered = smart
+  const quickweb = list.filter((item) => item.kind === 'quickweb');
+  const pluginItems = list.filter((item) => !['app', 'everything-action', 'quickweb'].includes(item.kind));
+  // 命中网页快开别名或应用名时，不把翻译智能识别排在最前面
+  const activeSmart =
+    smart && smart.smartType === 'translate' && (quickweb.length || hasStrongAppMatch(apps, value))
+      ? null
+      : smart;
+  const filtered = activeSmart
     ? pluginItems.filter(
-        (item) => !(item.kind === 'feature' && item.pluginId === smart.pluginId && item.code === smart.code),
+        (item) =>
+          !(
+            item.kind === 'feature' &&
+            item.pluginId === activeSmart.pluginId &&
+            item.code === activeSmart.code
+          ),
       )
     : pluginItems;
 
   const tokens = value.length <= 200 ? value.toLowerCase().split(/\s+/).filter(Boolean) : [];
   const sections = [];
-  if (smart) sections.push({ title: '智能识别', entries: [smart] });
+  if (activeSmart) sections.push({ title: '智能识别', entries: [activeSmart] });
+  if (quickweb.length) sections.push({ title: '网页快开', entries: quickweb });
   if (apps.length) sections.push({ title: '应用', entries: apps, layout: 'grid' });
   if (actions.length) sections.push({ title: '文件搜索', entries: actions });
-  if (filtered.length) sections.push({ title: smart ? '搜索结果' : '插件与功能', entries: filtered });
+  if (filtered.length) sections.push({ title: activeSmart ? '搜索结果' : '插件与功能', entries: filtered });
   renderSections(sections, { tokens, emptyMode: 'noresult' });
 
   // 先显示结果，图标随后异步补齐，避免首个搜索被系统图标提取阻塞。
@@ -539,6 +551,14 @@ function isForeignDominant(text) {
   return latin >= 60 && words >= 12 && latin >= cjk * 2.5;
 }
 
+// 单个简短英文词/别名（如 work、feature）通常是应用名或网页快开别名，不触发翻译推荐
+function isKeywordLikeLatin(text) {
+  const trimmed = String(text || '').trim();
+  if (FOREIGN_SCRIPT.test(trimmed) || /[\u3400-\u9fff]/.test(trimmed)) return false;
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  return words.length <= 1 && trimmed.length <= 20 && !/[.,!?;:'"()\-]/.test(trimmed);
+}
+
 function detectTranslateCandidate(text) {
   const trimmed = String(text || '').trim();
   if (isNonLanguageText(trimmed)) return null;
@@ -551,8 +571,22 @@ function detectTranslateCandidate(text) {
     if (!isForeignDominant(trimmed)) return null;
     return { label: '翻译为简体中文' };
   }
-  if (/[a-z]{2,}/i.test(trimmed)) return { label: '翻译为简体中文' };
+  if (/[a-z]{2,}/i.test(trimmed)) {
+    if (isKeywordLikeLatin(trimmed)) return null;
+    return { label: '翻译为简体中文' };
+  }
   return null;
+}
+
+function hasStrongAppMatch(apps, query) {
+  const q = String(query || '')
+    .trim()
+    .toLowerCase();
+  if (!q) return false;
+  return apps.some((app) => {
+    const name = String(app.title || '').toLowerCase();
+    return name === q || name.startsWith(q);
+  });
 }
 
 function findSmartFeature(type) {

@@ -1,0 +1,21 @@
+{
+  "id": "quickweb",
+  "pluginName": "网页快开",
+  "description": "自定义网址别名与网址组，用别名 + 关键词快速打开网页或站内搜索",
+  "version": "1.0.0",
+  "author": "CookieTools",
+  "icon": "🔗",
+  "main": "index.html",
+  "window": {
+    "width": 860,
+    "height": 640
+  },
+  "features": [
+    {
+      "code": "manage",
+      "explain": "网页快开 / 管理快捷链接",
+      "cmds": ["网页快开", "快捷链接", "常用网址", "网址组", "quickweb", "quicklinks", "wk"]
+    }
+  ],
+  "keywords": ["网页", "网址", "快开", "搜索", "快捷", "浏览器"]
+}

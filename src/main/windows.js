@@ -23,13 +23,14 @@ const LAUNCHER_HEIGHT = 580;
 const PLUGIN_CHROME_HEIGHT = 46;
 
 class WindowManager {
-  constructor({ plugins, config, paths, search, store, commands, logger = console }) {
+  constructor({ plugins, config, paths, search, store, commands, quickweb, logger = console }) {
     this.plugins = plugins;
     this.config = config;
     this.paths = paths;
     this.search = search;
     this.store = store;
     this.commands = commands;
+    this.quickweb = quickweb;
     this.logger = logger;
     this.apps = new AppIndex({ logger });
     this.everything = new EverythingSearch({ config, logger });
@@ -207,6 +208,7 @@ class WindowManager {
 
     const everythingStatus = this.everything.status();
     const results = this.apps.search(query);
+    const quickwebResults = this.quickweb ? this.quickweb.search(query) : [];
     const pluginResults = this.search.search(query);
 
     // 开始菜单和插件都没有匹配时，用 Everything 找便携软件（如 D:\APPS\geek.exe）。
@@ -241,7 +243,7 @@ class WindowManager {
         query,
       });
     }
-    results.push(...pluginResults);
+    results.push(...quickwebResults, ...pluginResults);
     return results;
   }
 
@@ -310,6 +312,11 @@ class WindowManager {
     const rawKey = String(key || '');
     if (rawKey.startsWith('app:')) {
       const result = await this.apps.launch(rawKey.slice(4));
+      if (result.ok) this.hideLauncher();
+      return result;
+    }
+    if (rawKey.startsWith('quickweb:') && this.quickweb) {
+      const result = await this.quickweb.openByKey(rawKey, query);
       if (result.ok) this.hideLauncher();
       return result;
     }

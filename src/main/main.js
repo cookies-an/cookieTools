@@ -8,6 +8,7 @@ const { Config } = require('./config');
 const { PluginManager } = require('./plugin-manager');
 const { SearchService } = require('./search');
 const { PluginStore } = require('./storage');
+const { QuickWeb } = require('./quickweb');
 const { WindowManager } = require('./windows');
 const { createCommands } = require('./commands');
 const { HotkeyManager } = require('./hotkey');
@@ -43,11 +44,12 @@ async function bootstrap() {
   registerProtocolHandler(plugins);
 
   const store = new PluginStore({ dataDir: paths.dataDir });
+  const quickweb = new QuickWeb({ store });
   const commands = createCommands();
   const search = new SearchService({ plugins, commands });
-  const windows = new WindowManager({ plugins, config, paths, search, store, commands });
+  const windows = new WindowManager({ plugins, config, paths, search, store, commands, quickweb });
 
-  registerIpc({ windows, paths, store });
+  registerIpc({ windows, paths, store, quickweb });
 
   windows.createLauncher();
   windows.startAppIndex();
@@ -74,7 +76,7 @@ async function bootstrap() {
   windows.onHotkeyChanged = () => tray.refresh();
   tray.refresh();
 
-  context = { windows, plugins, config, paths, store, search, tray, hotkeys };
+  context = { windows, plugins, config, paths, store, search, tray, hotkeys, quickweb };
   global.__cookieTools = context;
 
   windows.showLauncher();

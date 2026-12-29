@@ -51,7 +51,7 @@ function normalizeDialogOptions(options, mode) {
   return result;
 }
 
-function registerIpc({ windows, paths, store }) {
+function registerIpc({ windows, paths, store, quickweb }) {
   const handleFromLauncher = (channel, fn) => {
     ipcMain.handle(channel, (event, ...args) => {
       const launcher = windows.launcher;
@@ -180,6 +180,12 @@ function registerIpc({ windows, paths, store }) {
     new Notification({ title, body, icon: paths.icon, silent: !!options.silent }).show();
     return true;
   });
+
+  handleFromPlugin('ct:quickweb-links', () => quickweb.getLinks());
+  handleFromPlugin('ct:quickweb-save', (_plugin, _event, links) => quickweb.saveLinks(links));
+  handleFromPlugin('ct:quickweb-open', async (_plugin, _event, link, param) =>
+    quickweb.openResolved(link, param),
+  );
 
   handleFromPlugin('ct:open-external', (_plugin, _event, url) => {
     return windows.openExternal(String(url || ''));

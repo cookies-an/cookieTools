@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>网页快开</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="logo">🔗</div>
+        <div class="hero-text">
+          <h1>网页快开</h1>
+          <p>在启动器输入「别名 + 空格 + 关键词」直接用默认浏览器打开；网址中可用 {query} 占位符</p>
+        </div>
+        <div class="hero-actions">
+          <button class="button ghost" id="resetButton">恢复默认预设</button>
+          <button class="button primary" id="addButton">+ 新建快捷链接</button>
+        </div>
+      </header>
+
+      <section class="toolbar">
+        <input
+          id="filterInput"
+          type="text"
+          placeholder="筛选名称、别名或网址…"
+          aria-label="筛选快捷链接"
+          autocomplete="off"
+        />
+        <span class="status" id="status"></span>
+      </section>
+
+      <section class="list" id="linkList"></section>
+
+      <section class="editor hidden" id="editorPanel">
+        <div class="editor-head">
+          <h2 id="editorTitle">新建快捷链接</h2>
+          <button class="button ghost" id="cancelButton">取消</button>
+        </div>
+        <div class="editor-grid">
+          <label>
+            <span>名称</span>
+            <input id="nameInput" type="text" placeholder="例如：GitHub 搜索" maxlength="40" />
+          </label>
+          <label>
+            <span>别名（启动器输入，不含空格）</span>
+            <input id="aliasInput" type="text" placeholder="例如：gh" maxlength="32" spellcheck="false" />
+          </label>
+          <label>
+            <span>图标（emoji）</span>
+            <input id="iconInput" type="text" placeholder="🌐" maxlength="4" />
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="enabledInput" checked />
+            <span>启用</span>
+          </label>
+        </div>
+        <label class="url-field">
+          <span>网址（每行一个即为网址组；把搜索词替换为 {query} 即成为站内搜索）</span>
+          <textarea
+            id="urlInput"
+            spellcheck="false"
+            placeholder="https://github.com/search?q={query}"
+          ></textarea>
+        </label>
+        <div class="editor-foot">
+          <span class="error" id="formError"></span>
+          <button class="button primary" id="saveButton">保存</button>
+        </div>
+      </section>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="js/main.js"></script>
+  </body>
+</html>
