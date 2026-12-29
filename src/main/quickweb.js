@@ -16,7 +16,7 @@ const DEFAULT_LINKS = [
     name: 'GitHub 搜索',
     alias: 'gh',
     icon: '🐙',
-    url: 'https://github.com/search?q={query}',
+    urls: ['https://github.com/search?q={query}'],
     enabled: true,
   },
   {
@@ -24,7 +24,7 @@ const DEFAULT_LINKS = [
     name: '百度搜索',
     alias: 'bd',
     icon: '🔍',
-    url: 'https://www.baidu.com/s?wd={query}',
+    urls: ['https://www.baidu.com/s?wd={query}'],
     enabled: true,
   },
   {
@@ -32,7 +32,7 @@ const DEFAULT_LINKS = [
     name: 'Google 搜索',
     alias: 'g',
     icon: '🌍',
-    url: 'https://www.google.com/search?q={query}',
+    urls: ['https://www.google.com/search?q={query}'],
     enabled: true,
   },
   {
@@ -40,7 +40,7 @@ const DEFAULT_LINKS = [
     name: 'B 站搜索',
     alias: 'bili',
     icon: '📺',
-    url: 'https://search.bilibili.com/all?keyword={query}',
+    urls: ['https://search.bilibili.com/all?keyword={query}'],
     enabled: true,
   },
   {
@@ -48,7 +48,7 @@ const DEFAULT_LINKS = [
     name: '知乎搜索',
     alias: 'zh',
     icon: '💬',
-    url: 'https://www.zhihu.com/search?type=content&q={query}',
+    urls: ['https://www.zhihu.com/search?type=content&q={query}'],
     enabled: true,
   },
   {
@@ -56,7 +56,7 @@ const DEFAULT_LINKS = [
     name: '小红书搜索',
     alias: 'xhs',
     icon: '📕',
-    url: 'https://www.xiaohongshu.com/search_result?keyword={query}',
+    urls: ['https://www.xiaohongshu.com/search_result?keyword={query}'],
     enabled: true,
   },
   {
@@ -64,7 +64,7 @@ const DEFAULT_LINKS = [
     name: 'DeepSeek',
     alias: 'ds',
     icon: '🧠',
-    url: 'https://chat.deepseek.com/',
+    urls: ['https://chat.deepseek.com/'],
     enabled: true,
   },
 ];
@@ -163,7 +163,8 @@ class QuickWeb {
 
   getLinks() {
     const saved = this.store.getItem(PLUGIN_ID, STORAGE_KEY);
-    return Array.isArray(saved) && saved.length ? saved : DEFAULT_LINKS.map((item) => ({ ...item }));
+    if (Array.isArray(saved) && saved.length) return normalizeLinks(saved);
+    return DEFAULT_LINKS.map((item) => ({ ...item, urls: [...item.urls] }));
   }
 
   saveLinks(raw) {
@@ -197,12 +198,13 @@ class QuickWeb {
 
   search(query) {
     return this.match(query).map(({ link, param }) => {
-      const hasQuery = link.urls.some((url) => url.includes(PLACEHOLDER));
+      const urls = Array.isArray(link.urls) ? link.urls : [];
+      const hasQuery = urls.some((url) => url.includes(PLACEHOLDER));
       return {
         key: `quickweb:${link.id}`,
         kind: 'quickweb',
         title: param && hasQuery ? `${link.name}：${param}` : `打开 ${link.name}`,
-        subtitle: `网页快开 · ${link.alias}${link.urls.length > 1 ? ` · ${link.urls.length} 个网址` : ''}`,
+        subtitle: `网页快开 · ${link.alias}${urls.length > 1 ? ` · ${urls.length} 个网址` : ''}`,
         icon: link.icon || '🌐',
         hint: '网页快开',
         pluginId: PLUGIN_ID,
@@ -246,7 +248,8 @@ class QuickWeb {
     if (!link) return { ok: false, error: '快捷链接已失效，请重新搜索' };
     const hit = this.match(query).find((item) => item.link.id === id);
     const param = hit ? hit.param : '';
-    return this.openUrls(link.urls, param);
+    const urls = Array.isArray(link.urls) ? link.urls : link.url ? [link.url] : [];
+    return this.openUrls(urls, param);
   }
 }
 
