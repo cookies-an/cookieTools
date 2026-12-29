@@ -211,25 +211,7 @@ class WindowManager {
     const quickwebResults = this.quickweb ? this.quickweb.search(query) : [];
     const pluginResults = this.search.search(query);
 
-    // 开始菜单和插件都没有匹配时，用 Everything 找便携软件（如 D:\APPS\geek.exe）。
-    if (
-      everythingStatus.available &&
-      !results.length &&
-      !pluginResults.length &&
-      this.looksLikeAppQuery(query)
-    ) {
-      try {
-        const files = await this.everything.searchExecutables(query, 8);
-        const items = [];
-        for (const file of files) {
-          const item = await this.apps.addExternalExecutable(file.path, '便携应用');
-          if (item) items.push(item);
-        }
-        for (const item of items) results.push(this.apps.toEntry(item));
-      } catch {
-        /* Everything 未运行或查询失败时，保留普通搜索结果 */
-      }
-    }
+    // 便携软件搜索由启动器空闲后单独调用 searchPortableApps，避免阻塞每次按键的搜索响应。
 
     if (everythingStatus.available) {
       const label = query.length > 48 ? `${query.slice(0, 48)}…` : query;
@@ -245,6 +227,22 @@ class WindowManager {
     }
     results.push(...quickwebResults, ...pluginResults);
     return results;
+  }
+
+  async searchPortableApps(rawQuery) {
+    const query = String(rawQuery || '').trim();
+    if (!this.everything.status().available || !this.looksLikeAppQuery(query)) return [];
+    try {
+      const files = await this.everything.searchExecutables(query, 8);
+      const items = [];
+      for (const file of files) {
+        const item = await this.apps.addExternalExecutable(file.path, '便携应用');
+        if (item) items.push(this.apps.toEntry(item));
+      }
+      return items;
+    } catch {
+      return [];
+    }
   }
 
   async searchFiles(rawQuery, limit = 40) {

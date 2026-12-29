@@ -59,6 +59,8 @@ let selectedIndex = 0;
 let query = '';
 let searchTimer = 0;
 let searchSeq = 0;
+let portableTimer = 0;
+let portableHits = [];
 let fileQuery = '';
 let fileError = '';
 let previewOpen = false;
@@ -137,6 +139,7 @@ async function runSearch(value) {
 
   fileQuery = '';
   fileError = '';
+  clearTimeout(portableTimer);
   const smart = detectSmart(getSmartText(value));
   let list = [];
   try {
@@ -147,7 +150,11 @@ async function runSearch(value) {
   }
   if (seq !== searchSeq) return;
 
-  const apps = list.filter((item) => item.kind === 'app');
+  const baseApps = list.filter((item) => item.kind === 'app');
+  const apps = [
+    ...portableHits,
+    ...baseApps.filter((item) => !portableHits.some((hit) => hit.key === item.key)),
+  ];
   const actions = list.filter((item) => item.kind === 'everything-action');
   const quickweb = list.filter((item) => item.kind === 'quickweb');
   const pluginItems = list.filter((item) => !['app', 'everything-action', 'quickweb'].includes(item.kind));
@@ -179,6 +186,18 @@ async function runSearch(value) {
   // 先显示结果，图标随后异步补齐，避免首个搜索被系统图标提取阻塞。
   if (apps.length) {
     enrichAppIcons(apps, seq).catch(() => {});
+  } else if (!quickweb.length && !filtered.length && /^[\p{L}\p{N}_ .-]{2,48}$/u.test(value)) {
+    // 无匹配时再空闲查找便携软件，避免 es.exe 阻塞每次按键
+    portableTimer = setTimeout(async () => {
+      try {
+        const hits = await api.portableApps(value);
+        if (seq !== searchSeq || !hits.length) return;
+        portableHits = hits;
+        runSearch(value);
+      } catch {
+        /* 忽略便携应用搜索失败 */
+      }
+    }, 300);
   }
 }
 
@@ -1049,6 +1068,8 @@ function handleEscape() {
   if (query) {
     query = '';
     searchSeq += 1;
+    portableHits = [];
+    clearTimeout(portableTimer);
     refs.searchInput.value = '';
     renderHome();
     refs.searchInput.focus();
@@ -1452,6 +1473,8 @@ function bindEvents() {
     if (rawPaste && collapseNewlines(rawPaste) !== value) rawPaste = '';
     query = value;
     searchSeq += 1;
+    portableHits = [];
+    clearTimeout(portableTimer);
     clearTimeout(searchTimer);
     searchTimer = 0;
     if (!query) {
@@ -1665,6 +1688,8 @@ function bindEvents() {
     settingsOpen = false;
     refs.settingsPanel.classList.add('hidden');
     query = '';
+    portableHits = [];
+    clearTimeout(portableTimer);
     refs.searchInput.value = '';
     searchSeq += 1;
     refs.app.classList.remove('is-visible');

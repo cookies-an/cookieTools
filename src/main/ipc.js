@@ -84,6 +84,9 @@ function registerIpc({ windows, paths, store, quickweb }) {
 
   handleFromLauncher('launcher:get-state', () => windows.getState());
   handleFromLauncher('launcher:search', (query) => windows.searchAll(String(query || '').slice(0, 500)));
+  handleFromLauncher('launcher:portable-apps', (query) =>
+    windows.searchPortableApps(String(query || '').slice(0, 500)),
+  );
   handleFromLauncher('launcher:search-files', (query, limit) =>
     windows.searchFiles(String(query || '').slice(0, 500), Number(limit) || 40),
   );

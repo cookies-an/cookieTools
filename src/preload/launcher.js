@@ -25,6 +25,7 @@ function subscribe(channel, callback) {
 contextBridge.exposeInMainWorld('cookieTools', {
   getState: () => invoke('launcher:get-state'),
   search: (query) => invoke('launcher:search', query),
+  portableApps: (query) => invoke('launcher:portable-apps', query),
   searchFiles: (query, limit) => invoke('launcher:search-files', query, limit),
   openFile: (filePath) => invoke('launcher:open-file', filePath),
   previewFile: (filePath) => invoke('launcher:preview-file', filePath),
