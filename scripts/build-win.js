@@ -25,6 +25,51 @@ function sleep(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+function generateInstallerAssets() {
+  if (process.platform !== 'win32') return;
+
+  const script = path.join(root, 'build', 'generate-installer-assets.ps1');
+  const outDir = path.join(root, 'build', 'installer-assets');
+  if (!fs.existsSync(script)) return;
+
+  const systemRoot = process.env.SystemRoot || process.env.windir || 'C:\\Windows';
+  const powershell = path.join(
+    systemRoot,
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  );
+  const result = spawnSync(
+    powershell,
+    [
+      '-NoProfile',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
+      script,
+      '-Icon',
+      path.join(root, 'assets', 'icon.png'),
+      '-OutDir',
+      outDir,
+      '-ProductName',
+      String(pkg.productName || pkg.name || 'CookieTools'),
+      '-InstallLabel',
+      '立即安装',
+      '-FinishLabel',
+      '立即启动',
+    ],
+    { cwd: root, encoding: 'utf8' },
+  );
+
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `生成安装界面资源失败：${result.error ? result.error.message : ''}\n${result.stderr || ''}`.trim(),
+    );
+  }
+  if (result.stdout) process.stdout.write(result.stdout);
+}
+
 function buildWithRetry() {
   const maxAttempts = 4;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
@@ -99,6 +144,7 @@ function applyIconWithRetry() {
 }
 
 try {
+  generateInstallerAssets();
   buildWithRetry();
   applyIconWithRetry();
 } catch (err) {

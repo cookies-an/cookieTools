@@ -6,6 +6,7 @@ release/
 dist/
 out/
 coverage/
+build/installer-assets/
 
 # Local development scripts (not shipped, not versioned)
 scripts/*

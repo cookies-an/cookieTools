@@ -2,7 +2,12 @@ appId: com.cookietools.app
 productName: CookieTools
 copyright: Copyright © 2026 CookieTools
 asar: true
-compression: normal
+compression: maximum
+
+# 仅保留中英文语言包，避免打包全部 55 种 locale（locales 49MB -> 约 2MB）
+electronLanguages:
+  - zh-CN
+  - en-US
 
 directories:
   output: release
@@ -32,6 +37,7 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  script: build/installer.nsi
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: CookieTools
